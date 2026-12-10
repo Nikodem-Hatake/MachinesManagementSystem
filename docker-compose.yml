@@ -1,0 +1,28 @@
+services:
+  machinesmanagementsystem.webapi:
+    image: ${DOCKER_REGISTRY-}machinesmanagementsystemwebapi
+    build:
+      context: .
+      dockerfile: src/MachinesManagementSystem.WebAPI/Dockerfile
+    ports:
+      - 5126:5126
+      - 7275:7275
+
+  machinesmanagementsystem.dataadder:
+    image: ${DOCKER_REGISTRY-}machinesmanagementsystemdataadder
+    build:
+      context: .
+      dockerfile: src/MachinesManagementSystem.DataAdder/Dockerfile
+
+  machinesmanagementsystem.machinesmanager:
+    image: ${DOCKER_REGISTRY-}machinesmanagementsystemmachinesmanager
+    build:
+      context: .
+      dockerfile: src/MachinesManagementSystem.MachinesManager/Dockerfile
+
+  machinesmanagementsystem.broker:
+    container_name: broker
+    image: rabbitmq:management
+    ports:
+      - 5672:5672
+      - 15672:15672

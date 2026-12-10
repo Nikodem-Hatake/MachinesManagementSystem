@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MachinesManagementSystem.Core/MachinesManagementSystem.Core.csproj" Id="c81bf544-2688-4029-9759-203081bc1078" />
+    <Project Path="src/MachinesManagementSystem.DataAdder/MachinesManagementSystem.DataAdder.csproj" Id="c09c9b8e-a16f-4182-9f26-450c990189ed" />
+    <Project Path="src/MachinesManagementSystem.Domain/MachinesManagementSystem.Domain.csproj" Id="c4afd249-03f3-4ed2-93cf-dfedd9ecb7ae" />
+    <Project Path="src/MachinesManagementSystem.Infrastructure/MachinesManagementSystem.Infrastructure.csproj" Id="2d6f4f78-72c1-4c59-87fb-f89000b91593" />
+    <Project Path="src/MachinesManagementSystem.MachinesManager/MachinesManagementSystem.MachinesManager.csproj" Id="c5768d5f-867c-4134-9f43-2e4e408fdb15" />
+    <Project Path="src/MachinesManagementSystem.Shared/MachinesManagementSystem.Shared.csproj" Id="95e22687-5bb2-4eb3-958e-aa0f4a5909a3" />
+    <Project Path="src/MachinesManagementSystem.WebAPI/MachinesManagementSystem.WebAPI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+</Solution>
