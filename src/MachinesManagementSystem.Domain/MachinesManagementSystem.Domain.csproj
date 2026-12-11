@@ -14,8 +14,4 @@
     <ProjectReference Include="..\MachinesManagementSystem.Shared\MachinesManagementSystem.Shared.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="RepositoryContracts\" />
-  </ItemGroup>
-
 </Project>

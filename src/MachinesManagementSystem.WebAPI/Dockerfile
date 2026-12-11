@@ -13,6 +13,10 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["src/MachinesManagementSystem.WebAPI/MachinesManagementSystem.WebAPI.csproj","src/MachinesManagementSystem.WebAPI/"]
+COPY ["src/MachinesManagementSystem.Core/MachinesManagementSystem.Core.csproj","src/MachinesManagementSystem.Core/"]
+COPY ["src/MachinesManagementSystem.Domain/MachinesManagementSystem.Domain.csproj","src/MachinesManagementSystem.Domain/"]
+COPY ["src/MachinesManagementSystem.Shared/MachinesManagementSystem.Shared.csproj","src/MachinesManagementSystem.Shared/"]
+COPY ["src/MachinesManagementSystem.Infrastructure/MachinesManagementSystem.Infrastructure.csproj","src/MachinesManagementSystem.Infrastructure/"]
 RUN dotnet restore "./src/MachinesManagementSystem.WebAPI/MachinesManagementSystem.WebAPI.csproj"
 COPY . .
 WORKDIR "/src/src/MachinesManagementSystem.WebAPI"

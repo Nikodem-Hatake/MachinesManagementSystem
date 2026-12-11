@@ -47,6 +47,7 @@ public class QueueDataReceiver : IQueueDataReceiver
 
     public async Task StartConnection()
     {
+        await Task.Delay(15000);    //Waiting for WebAPI to be available.
         await MachineChangesChannel.BasicConsumeAsync(MachineChangesChannel.CurrentQueue, 
             false, _machineChangesConsumer);
         await MachineDatasChannel.BasicConsumeAsync(MachineDatasChannel.CurrentQueue, 

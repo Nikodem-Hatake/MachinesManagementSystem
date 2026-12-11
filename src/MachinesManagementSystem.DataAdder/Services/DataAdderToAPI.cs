@@ -15,18 +15,21 @@ public class DataAdderToAPI(IHttpClientFactory httpClientFactory, ILogger<DataAd
 
     public async Task AddMachineChanges(object obj, BasicDeliverEventArgs eventArgs)
     {
-        await SendDataToAPI(eventArgs, "/api/machines/changes", MachineChangesChannel);
+        await SendDataToAPI(eventArgs, HttpMethod.Put, "/api/machines/connectionUpdate", MachineChangesChannel);
     }
 
     public async Task AddMachineData(object obj, BasicDeliverEventArgs eventArgs)
     {
-        await SendDataToAPI(eventArgs, "/api/machinesDatas", MachineDatasChannel);
+        await SendDataToAPI(eventArgs, HttpMethod.Post, "/api/machineDatas", MachineDatasChannel);
     }
 
-    private async Task SendDataToAPI(BasicDeliverEventArgs eventArgs, string endpoint, IChannel channel)
+    private async Task SendDataToAPI(BasicDeliverEventArgs eventArgs, HttpMethod httpMethod,
+        string endpoint, IChannel channel)
     {
-        using var client = httpClientFactory.CreateClient("WebAPI");
-        var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
+        logger.LogInformation("Data recieved from queue at {datetime} and is being sended on {endpoint}",
+            DateTime.UtcNow, endpoint);
+        var client = httpClientFactory.CreateClient("WebAPI");
+        var request = new HttpRequestMessage(httpMethod, endpoint);
         request.Headers.Add(GlobalConstants.API_KEY_HEADER, configuration.GetConnectionString("APIKey"));
 
         try
@@ -35,7 +38,7 @@ public class DataAdderToAPI(IHttpClientFactory httpClientFactory, ILogger<DataAd
             request.Content = new StringContent(data, Encoding.UTF8, MediaTypeNames.Application.Json);
             var response = await client.SendAsync(request);
             response.EnsureSuccessStatusCode();
-            await MachineChangesChannel.BasicAckAsync(eventArgs.DeliveryTag, false);
+            await channel.BasicAckAsync(eventArgs.DeliveryTag, false);
         }
         catch(HttpRequestException e)
         {

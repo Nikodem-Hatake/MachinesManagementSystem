@@ -1,7 +1,4 @@
 ﻿using MachinesManagementSystem.Shared.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MachinesManagementSystem.Shared.DTO.Machines;
 

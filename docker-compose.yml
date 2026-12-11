@@ -1,5 +1,6 @@
 services:
   machinesmanagementsystem.webapi:
+    container_name: WebAPI
     image: ${DOCKER_REGISTRY-}machinesmanagementsystemwebapi
     build:
       context: .
@@ -7,21 +8,56 @@ services:
     ports:
       - 5126:5126
       - 7275:7275
+    depends_on:
+      machinesmanagementsystem.broker:
+        condition: service_started
+      machinesmanagementsystem.database:
+        condition: service_healthy
 
   machinesmanagementsystem.dataadder:
+    container_name: DataAdder
     image: ${DOCKER_REGISTRY-}machinesmanagementsystemdataadder
     build:
       context: .
       dockerfile: src/MachinesManagementSystem.DataAdder/Dockerfile
+    depends_on:
+      machinesmanagementsystem.broker:
+        condition: service_started
+      machinesmanagementsystem.webapi:
+        condition: service_started
 
   machinesmanagementsystem.machinesmanager:
+    container_name: MachinesManager
     image: ${DOCKER_REGISTRY-}machinesmanagementsystemmachinesmanager
     build:
       context: .
       dockerfile: src/MachinesManagementSystem.MachinesManager/Dockerfile
+    depends_on:
+      machinesmanagementsystem.broker:
+        condition: service_started
+      machinesmanagementsystem.webapi:
+        condition: service_started
+  
+  machinesmanagementsystem.database:
+    container_name: Database
+    environment:
+      - POSTGRES_DB=Machines
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+    image: postgres:18
+    ports:
+      - 5432:5432
+    volumes:
+      - ./.containers/machinesdataanalyzingsystem.database:/var/lib/postgresql
 
   machinesmanagementsystem.broker:
-    container_name: broker
+    container_name: Broker
     image: rabbitmq:management
     ports:
       - 5672:5672

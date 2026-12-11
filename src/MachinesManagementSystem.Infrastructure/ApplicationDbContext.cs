@@ -1,6 +1,14 @@
-﻿namespace MachinesManagementSystem.Infrastructure;
+﻿using MachinesManagementSystem.Domain.Entities;
+using MachinesManagementSystem.Domain.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
-public class ApplicationDbContext
+namespace MachinesManagementSystem.Infrastructure;
+
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) 
+    : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options)
 {
-
+    public DbSet<MachineData> MachineDatas { get; set; }
+    public DbSet<Machine> Machines { get; set; }
+    public DbSet<MachineValueTypeToCheck> MachineValueTypesToCheck { get; set; }
 }
