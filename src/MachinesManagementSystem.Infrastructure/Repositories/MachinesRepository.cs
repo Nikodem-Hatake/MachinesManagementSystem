@@ -20,7 +20,16 @@ public class MachinesRepository(IDbContextFactory<ApplicationDbContext> dbContex
         return true;
     }
 
-    public async Task<List<Machine>> GetMachinesForService()
+    public async Task<Machine?> GetMachine(Guid machineId)
+    {
+        using var dbContext = await dbContextFactory.CreateDbContextAsync();
+        return await dbContext.Machines
+            .AsNoTracking()
+            .Include(x => x.MachineValueTypesToCheck)
+            .FirstOrDefaultAsync(x => x.Id == machineId);
+    }
+
+    public async Task<List<Machine>> GetMachines()
     {
         using var dbContext = await dbContextFactory.CreateDbContextAsync();
         return await dbContext.Machines

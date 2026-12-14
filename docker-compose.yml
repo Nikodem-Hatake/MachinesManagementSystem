@@ -11,6 +11,8 @@ services:
     depends_on:
       machinesmanagementsystem.broker:
         condition: service_started
+      machinesmanagementsystem.cache:
+        condition: service_started
       machinesmanagementsystem.database:
         condition: service_healthy
 
@@ -37,6 +39,12 @@ services:
         condition: service_started
       machinesmanagementsystem.webapi:
         condition: service_started
+
+  machinesmanagementsystem.cache:
+    container_name: cache
+    image: eqalpha/keydb:latest
+    ports:
+      - 6379:6379
   
   machinesmanagementsystem.database:
     container_name: Database

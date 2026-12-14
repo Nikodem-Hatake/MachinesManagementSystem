@@ -13,13 +13,20 @@ public class SqLiteDatabaseService(IDbContextFactory<SqLiteDbContext> dbContextF
 
     public async Task AddMachineData(string machineDataJSON)
     {
-        using var dbContext = await dbContextFactory.CreateDbContextAsync();
-        await dbContext.MachineDatas.AddAsync(new()
+        try
         {
-            Id = Guid.NewGuid(),
-            MachineDataJSON = machineDataJSON
-        });
-        await dbContext.SaveChangesAsync();
+            using var dbContext = await dbContextFactory.CreateDbContextAsync();
+            await dbContext.MachineDatas.AddAsync(new()
+            {
+                Id = Guid.NewGuid(),
+                MachineDataJSON = machineDataJSON
+            });
+            await dbContext.SaveChangesAsync();
+        }
+        catch(Exception e)
+        {
+            logger.LogError("Exception was thrown when adding machine data to SQLite: {exception}", e.Message);
+        }
     }
 
     public void EnsureDatabaseCreated()
@@ -47,30 +54,38 @@ public class SqLiteDatabaseService(IDbContextFactory<SqLiteDbContext> dbContextF
 
     public async Task SendUnsendedMachineDataToQueue(IQueueDataAdder queueDataAdder)
     {
-        using var dbContext = await dbContextFactory.CreateDbContextAsync();
-        var machineDatasCount = await dbContext.MachineDatas.CountAsync();
-        int machineDatasUnsended = 0;
-
-        for(int i = 0; i < (machineDatasCount / HOW_MANY_MACHINE_DATAS_TO_TAKE_PER_ITERATION) + 1; ++i)
+        try
         {
-            var machineDatas = await dbContext.MachineDatas
-                .Skip(machineDatasUnsended)
-                .Take(HOW_MANY_MACHINE_DATAS_TO_TAKE_PER_ITERATION)
-                .ToListAsync();
+            using var dbContext = await dbContextFactory.CreateDbContextAsync();
+            var machineDatasCount = await dbContext.MachineDatas.CountAsync();
+            int machineDatasUnsended = 0;
 
-            foreach(var machineData in machineDatas)
+            for(int i = 0; i < (machineDatasCount / HOW_MANY_MACHINE_DATAS_TO_TAKE_PER_ITERATION) + 1; ++i)
             {
-                if(await SendMachineDataToQueue(machineData.MachineDataJSON, queueDataAdder))
-                {
-                    dbContext.MachineDatas.Remove(machineData);
-                }
-                else
-                {
-                    ++machineDatasUnsended;
-                }
-            }
+                var machineDatas = await dbContext.MachineDatas
+                    .Skip(machineDatasUnsended)
+                    .Take(HOW_MANY_MACHINE_DATAS_TO_TAKE_PER_ITERATION)
+                    .ToListAsync();
 
-            await dbContext.SaveChangesAsync();
+                foreach(var machineData in machineDatas)
+                {
+                    if (await SendMachineDataToQueue(machineData.MachineDataJSON, queueDataAdder))
+                    {
+                        dbContext.MachineDatas.Remove(machineData);
+                    }
+                    else
+                    {
+                        ++machineDatasUnsended;
+                    }
+                }
+
+                await dbContext.SaveChangesAsync();
+            }
+        }
+        catch(Exception e)
+        {
+            logger.LogError("Exception was thrown when sending machine data again to queue: {exception}",
+                e.Message);
         }
     }
 }

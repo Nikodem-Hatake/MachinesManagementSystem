@@ -87,6 +87,10 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("Database"));
 });
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("CacheServer");
+});
 
 builder.Services.AddSingleton<IConnectionFactory, ConnectionFactory>((serviceProvider) => new()
 {
@@ -95,10 +99,12 @@ builder.Services.AddSingleton<IConnectionFactory, ConnectionFactory>((servicePro
     Port = int.Parse(builder.Configuration["Broker:Port"]),
     UserName = builder.Configuration["Broker:UserName"]
 });
+builder.Services.AddScoped<IAggregatedMachineDatasService, AggregatedMachineDatasService>();
 builder.Services.AddScoped<IJWTService, JWTService>();
 builder.Services.AddScoped<IMachinesService, MachinesService>();
 builder.Services.AddScoped<IMachineDatasService, MachineDatasService>();
 builder.Services.AddScoped<IQueueMachineChangesSender, QueueMachineChangesSender>();
+builder.Services.AddScoped<IAggregatedMachineDatasRepository, AggregatedMachineDatasRepository>();
 builder.Services.AddScoped<IMachinesRepository, MachinesRepository>();
 builder.Services.AddScoped<IMachineDatasRepository, MachineDatasRepository>();
 

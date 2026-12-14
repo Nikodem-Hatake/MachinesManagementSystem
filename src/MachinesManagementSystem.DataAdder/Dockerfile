@@ -11,6 +11,7 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["src/MachinesManagementSystem.DataAdder/MachinesManagementSystem.DataAdder.csproj","src/MachinesManagementSystem.DataAdder/"]
+COPY ["src/MachinesManagementSystem.Shared/MachinesManagementSystem.Shared.csproj","src/MachinesManagementSystem.Shared/"]
 RUN dotnet restore "./src/MachinesManagementSystem.DataAdder/MachinesManagementSystem.DataAdder.csproj"
 COPY . .
 WORKDIR "/src/src/MachinesManagementSystem.DataAdder"

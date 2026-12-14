@@ -5,8 +5,8 @@ using MachinesManagementSystem.MachinesManager.SqLite;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddDbContextFactory<SqLiteDbContext>();
 builder.Services.AddLogging();
+builder.Services.AddDbContextFactory<SqLiteDbContext>();
 builder.Services.AddSingleton<ISqLiteDatabaseService, SqLiteDatabaseService>();
 builder.Services.AddSingleton<IMachinesManager, FakeMachinesManager>();
 builder.Services.AddSingleton<IQueueDataAdder, QueueDataAdder>();

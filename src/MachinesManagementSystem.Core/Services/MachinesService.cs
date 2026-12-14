@@ -33,7 +33,7 @@ public class MachinesService(IMachinesRepository machinesRepository) : IMachines
 
     public async Task<List<MachineForServiceResponse>> GetMachinesForService()
     {
-        var machines = await machinesRepository.GetMachinesForService();
+        var machines = await machinesRepository.GetMachines();
         return machines.Select(x => x.ToForServiceResponse()).ToList();
     }
 

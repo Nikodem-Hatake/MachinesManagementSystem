@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211164304_Initial";
+    public override string LastMigrationId => "20261214090552_AggregatedMachineDatas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,38 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("MachinesManagementSystem.Domain.Entities.AggregatedMachineData", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<short>("AggregatedMachineDataValueType")
+                    .HasColumnType("smallint");
+
+                b.Property<DateTime>("AggregationDateTime")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<int>("AggregationDuration")
+                    .HasColumnType("integer");
+
+                b.Property<double>("Avg")
+                    .HasColumnType("double precision");
+
+                b.Property<Guid>("MachineId")
+                    .HasColumnType("uuid");
+
+                b.Property<double>("Max")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("Min")
+                    .HasColumnType("double precision");
+
+                b.HasKey("Id");
+
+                b.ToTable("AggregatedMachineDatas");
+            });
 
         modelBuilder.Entity("MachinesManagementSystem.Domain.Entities.Machine", b =>
             {
