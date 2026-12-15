@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/MachinesManagementSystem.AggregationRequestSender/MachinesManagementSystem.AggregationRequestSender.csproj" Id="cdbcb01a-608e-4ca6-9cbd-9e8e775804dc" />
     <Project Path="src/MachinesManagementSystem.Core/MachinesManagementSystem.Core.csproj" Id="c81bf544-2688-4029-9759-203081bc1078" />
     <Project Path="src/MachinesManagementSystem.DataAdder/MachinesManagementSystem.DataAdder.csproj" Id="c09c9b8e-a16f-4182-9f26-450c990189ed" />
     <Project Path="src/MachinesManagementSystem.Domain/MachinesManagementSystem.Domain.csproj" Id="c4afd249-03f3-4ed2-93cf-dfedd9ecb7ae" />
@@ -7,6 +8,8 @@
     <Project Path="src/MachinesManagementSystem.MachinesManager/MachinesManagementSystem.MachinesManager.csproj" Id="c5768d5f-867c-4134-9f43-2e4e408fdb15" />
     <Project Path="src/MachinesManagementSystem.Shared/MachinesManagementSystem.Shared.csproj" Id="95e22687-5bb2-4eb3-958e-aa0f4a5909a3" />
     <Project Path="src/MachinesManagementSystem.WebAPI/MachinesManagementSystem.WebAPI.csproj" />
+    <Project Path="src/MachinesManagementSystem.WebApp/MachinesManagementSystem.WebApp.Client/MachinesManagementSystem.WebApp.Client.csproj" Id="68cf7571-3f99-424d-b022-7cd2f98061e0" />
+    <Project Path="src/MachinesManagementSystem.WebApp/MachinesManagementSystem.WebApp/MachinesManagementSystem.WebApp.csproj" Id="53866553-80c8-420d-af05-b338fe39f653" />
   </Folder>
   <Folder Name="/tests/">
   </Folder>

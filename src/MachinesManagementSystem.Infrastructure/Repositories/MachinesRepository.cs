@@ -29,12 +29,20 @@ public class MachinesRepository(IDbContextFactory<ApplicationDbContext> dbContex
             .FirstOrDefaultAsync(x => x.Id == machineId);
     }
 
-    public async Task<List<Machine>> GetMachines()
+    public async Task<List<Machine>> GetMachinesForService()
     {
         using var dbContext = await dbContextFactory.CreateDbContextAsync();
         return await dbContext.Machines
             .AsNoTracking()
             .Include(x => x.MachineValueTypesToCheck)
+            .ToListAsync();
+    }
+
+    public async Task<List<Machine>> GetMachinesForUser()
+    {
+        using var dbContext = await dbContextFactory.CreateDbContextAsync();
+        return await dbContext.Machines
+            .AsNoTracking()
             .ToListAsync();
     }
 

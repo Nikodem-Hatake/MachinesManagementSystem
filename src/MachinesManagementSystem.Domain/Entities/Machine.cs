@@ -30,4 +30,13 @@ public class Machine
             ValueTypesToCheck = MachineValueTypesToCheck.Select(x => x.ValueTypeToCheck).ToList()
         };
     }
+
+    public MachineResponse ToResponse()
+    {
+        return new()
+        {
+            MachineId = Id,
+            MachineName = Name
+        };
+    }
 }

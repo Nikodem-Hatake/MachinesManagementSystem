@@ -23,7 +23,7 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
         var client = new HttpClient();
         var request = new HttpRequestMessage(HttpMethod.Get, configuration.GetConnectionString("WebAPI") 
             + "/api/machines/forService");
-        request.Headers.Add(GlobalConstants.API_KEY_HEADER, configuration.GetConnectionString("APIKey"));
+        request.Headers.Add(GlobalConstants.API_KEY_HEADER, configuration["APIKey"]);
 
         var response = await client.SendAsync(request);
         response.EnsureSuccessStatusCode();

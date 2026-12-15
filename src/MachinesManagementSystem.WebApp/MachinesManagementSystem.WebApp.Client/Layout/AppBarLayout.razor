@@ -1,0 +1,32 @@
+﻿@using System.Security.Claims
+
+<MudAppBar>
+    <MudLink Color="MudBlazor.Color.Inherit" Href="/" Typo="Typo.h4">Machines Management System</MudLink>
+    <MudIcon 
+        Icon="@Icons.Material.Filled.BarChart" 
+        Size="MudBlazor.Size.Large"
+    />
+    <MudSpacer/>
+    <AuthorizeView>
+        <Authorized>
+            <MudIconButton 
+                Icon="@Icons.Material.Filled.Menu" 
+                OnClick="ToggleMenu"
+            />
+        </Authorized>
+        <NotAuthorized>
+            <MudLink Color="MudBlazor.Color.Inherit" Href="/Login">Login</MudLink>
+        </NotAuthorized>
+    </AuthorizeView>
+</MudAppBar>
+
+<AuthorizeView>
+    <Authorized>
+        <MudDrawer @bind-Open="_isMenuOpened">
+            <MudButton Disabled="true" EndIcon="@Icons.Material.Filled.AccountCircle" Variant="Variant.Text">@context.User.FindFirst(x => x.Type == ClaimTypes.Email)?.Value </MudButton>
+            <MudNavMenu>
+                <MudNavLink Href="/logout">logout</MudNavLink>
+            </MudNavMenu>
+        </MudDrawer>
+    </Authorized>
+</AuthorizeView>

@@ -6,7 +6,9 @@
       "serviceActions": {
         "machinesmanagementsystem.webapi": "StartDebugging",
         "machinesmanagementsystem.dataadder": "StartDebugging",
-        "machinesmanagementsystem.machinesmanager": "StartDebugging"
+        "machinesmanagementsystem.machinesmanager": "StartDebugging",
+        "machinesmanagementsystem.aggregationrequestsender": "StartDebugging",
+        "machinesmanagementsystem.webapp": "StartDebugging"
       }
     }
   }

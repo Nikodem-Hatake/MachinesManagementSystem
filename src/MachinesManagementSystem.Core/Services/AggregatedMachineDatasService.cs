@@ -145,7 +145,7 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
     public async Task<List<AggregatedMachineDatasForMachineResponse>> GetLatestAggregatedMachineDatasForEveryMachine()
     {
         List<AggregatedMachineDatasForMachineResponse> response = [];
-        foreach(var machine in await machinesRepository.GetMachines())
+        foreach(var machine in await machinesRepository.GetMachinesForUser())
         {
             response.Add(await GetLatestAggregatedMachineDatasForMachine(machine.Id));
         }

@@ -1,4 +1,17 @@
 services:
+  machinesmanagementsystem.webapp:
+    container_name: WebApp
+    image: ${DOCKER_REGISTRY-}machinesmanagementsystemwebapp
+    build:
+      context: .
+      dockerfile: src/MachinesManagementSystem.WebApp/MachinesManagementSystem.WebApp/Dockerfile
+    depends_on:
+      machinesmanagementsystem.webapi:
+        condition: service_started
+    ports:
+      - 5012:5012
+      - 7131:7131
+
   machinesmanagementsystem.webapi:
     container_name: WebAPI
     image: ${DOCKER_REGISTRY-}machinesmanagementsystemwebapi
@@ -40,11 +53,15 @@ services:
       machinesmanagementsystem.webapi:
         condition: service_started
 
-  machinesmanagementsystem.cache:
-    container_name: cache
-    image: eqalpha/keydb:latest
-    ports:
-      - 6379:6379
+  machinesmanagementsystem.aggregationrequestsender:
+    container_name: AggregationRequestSender
+    image: ${DOCKER_REGISTRY-}machinesmanagementsystemaggregationrequestsender
+    build:
+      context: .
+      dockerfile: src/MachinesManagementSystem.AggregationRequestSender/Dockerfile
+    depends_on:
+      machinesmanagementsystem.webapi:
+        condition: service_started
   
   machinesmanagementsystem.database:
     container_name: Database
@@ -63,6 +80,12 @@ services:
       - 5432:5432
     volumes:
       - ./.containers/machinesdataanalyzingsystem.database:/var/lib/postgresql
+
+  machinesmanagementsystem.cache:
+    container_name: Cache
+    image: eqalpha/keydb:latest
+    ports:
+      - 6379:6379
 
   machinesmanagementsystem.broker:
     container_name: Broker

@@ -1,0 +1,32 @@
+﻿<ApexChart
+@ref="_chart"
+    TItem="AggregatedMachineDataForDateTimeResponse"
+    Title="Latest raport"
+>
+    <ApexPointSeries 
+        Items="_filteredAggregatedMachineDatas"
+        Name="Min"
+        SeriesType="SeriesType.Bar"
+        TItem="AggregatedMachineDataForDateTimeResponse"
+        XValue="x => x.AggregationDateTime.ToString(GlobalConstants.AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)"
+        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.AggregatedMachineDataValueType 
+            == _machineDataValueToFilterBy).Min"
+    />
+    <ApexPointSeries Items="_filteredAggregatedMachineDatas"
+        Name="Max"
+        SeriesType="SeriesType.Bar"
+        TItem="AggregatedMachineDataForDateTimeResponse"
+        XValue="x => x.AggregationDateTime.ToString(GlobalConstants.AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)"
+        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.AggregatedMachineDataValueType 
+            == _machineDataValueToFilterBy).Max"
+    />
+    <ApexPointSeries 
+        Items="_filteredAggregatedMachineDatas"
+        Name="Avg"
+        SeriesType="SeriesType.Bar"
+        TItem="AggregatedMachineDataForDateTimeResponse"
+        XValue="x => x.AggregationDateTime.ToString(GlobalConstants.AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)"
+        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.AggregatedMachineDataValueType 
+            == _machineDataValueToFilterBy).Avg"
+    />
+</ApexChart>

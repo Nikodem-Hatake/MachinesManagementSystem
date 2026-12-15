@@ -1,0 +1,33 @@
+﻿@page "/latestRaports"
+
+<PageTitle>Latest raports</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <MudGrid class="align-center" Justify="Justify.Center" style="height: 100%">
+            <MudItem xs="12">
+                <MudCard>
+                    <MudCardHeader>Latest raport</MudCardHeader>
+
+                    <MudCardContent>
+                        <LatestRaportForMachineChartComponent @ref="_chartComponent"/>
+                    </MudCardContent>
+
+                    <MudCardActions>
+                        <LatestRaportForMachineSelectComponent
+                            Machines="_machines"
+                            OnFilterByMachineDataValueTypeChanged="OnFilterByMachineDataValueTypeSelected"
+                            OnMachineValueChanged="OnMachineSelected"
+                        />
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
+    </Authorized>
+    <NotAuthorized>
+        @if(_isFirstRender)
+        {
+            <RedirectToComponent Page="/login"/>
+        }
+    </NotAuthorized>
+</AuthorizeView>

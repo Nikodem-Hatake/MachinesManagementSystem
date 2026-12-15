@@ -1,0 +1,41 @@
+using MachinesManagementSystem.Shared.DTO.Accounts;
+using MachinesManagementSystem.WebApp.Client.ServiceContracts;
+using MachinesManagementSystem.WebApp.Client.Services;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
+using MudBlazor;
+using System.Text.Json;
+
+namespace MachinesManagementSystem.WebApp.Client.Controls.Account;
+
+public partial class LoginFormComponent(IWebAPIService webAPIService, ISnackbar snackbar,
+    AuthenticationStateProvider authenticationStateProvider, NavigationManager navigationManager)
+{
+    private LoginRequest LoginRequest { get; set; } = new();
+
+    private async Task OnValidSubmit(EditContext context)
+    {
+        try
+        {
+            var response = await webAPIService.SendAsyncWithoutAuthorizationHeader
+                (HttpMethod.Post, "/api/accounts/login", LoginRequest);
+            response.EnsureSuccessStatusCode();
+            var authenticationResponse = await response.Content.ReadFromJsonAsync<AuthenticationResponse>();
+            await ((CustomAuthenticationStateProvider)authenticationStateProvider)
+                .SaveAuthenticationResponseData(authenticationResponse);
+            navigationManager.NavigateTo("/");
+        }
+        catch(HttpRequestException e)
+        {
+            if(e.StatusCode is null)
+            {
+                snackbar.Add("Server is unavailable. Please try later.", Severity.Error);
+            }
+            else
+            {
+                snackbar.Add($"HTTP error with status code: {e.StatusCode.ToString()}", Severity.Error);
+            }
+        }
+    }
+}

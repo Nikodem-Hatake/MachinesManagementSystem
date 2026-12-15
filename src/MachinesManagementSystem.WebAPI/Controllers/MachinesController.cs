@@ -16,7 +16,14 @@ public class MachinesController(IMachinesService machinesService, IQueueMachineC
     [HttpGet("forService")]
     public async Task<ActionResult<List<MachineForServiceResponse>>> GetMachinesForService()
     {
-        return await machinesService.GetMachinesForService();
+        return Ok(await machinesService.GetMachinesForService());
+    }
+    
+    [Authorize]
+    [HttpGet]
+    public async Task<ActionResult<List<MachineResponse>>> GetMachinesForUser()
+    {
+        return Ok(await machinesService.GetMachinesForUser());
     }
 
     [Authorize]

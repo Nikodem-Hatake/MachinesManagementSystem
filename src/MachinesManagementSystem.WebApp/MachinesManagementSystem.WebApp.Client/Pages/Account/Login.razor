@@ -1,0 +1,19 @@
+﻿@page "/login"
+
+<PageTitle>Login</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <RedirectToComponent Page="/"/>
+    </Authorized>
+    <NotAuthorized>
+        @if(_isFirstRender)
+        {
+            <MudGrid class="align-center" Justify="Justify.Center" style="height: 100%">
+                <MudItem xs="8" lg="6">
+                    <LoginFormComponent/>
+                </MudItem>
+            </MudGrid>
+        }
+    </NotAuthorized>
+</AuthorizeView>

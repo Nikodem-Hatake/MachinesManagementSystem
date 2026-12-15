@@ -30,7 +30,7 @@ public class DataAdderToAPI(IHttpClientFactory httpClientFactory, ILogger<DataAd
             DateTime.UtcNow, endpoint);
         var client = httpClientFactory.CreateClient("WebAPI");
         var request = new HttpRequestMessage(httpMethod, endpoint);
-        request.Headers.Add(GlobalConstants.API_KEY_HEADER, configuration.GetConnectionString("APIKey"));
+        request.Headers.Add(GlobalConstants.API_KEY_HEADER, configuration["APIKey"]);
         var data = Encoding.UTF8.GetString(eventArgs.Body.ToArray());
         request.Content = new StringContent(data, Encoding.UTF8, MediaTypeNames.Application.Json);
 

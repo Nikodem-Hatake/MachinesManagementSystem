@@ -90,7 +90,7 @@ public class SqLiteDatabaseService(IDbContextFactory<SqLiteDbContext> dbContextF
         };
         request.Content = new StringContent(unsendedRequest.JSONObject, Encoding.UTF8,
             MediaTypeNames.Application.Json);
-        request.Headers.Add(GlobalConstants.API_KEY_HEADER, configuration.GetConnectionString("APIKey"));
+        request.Headers.Add(GlobalConstants.API_KEY_HEADER, configuration["APIKey"]);
 
         try
         {

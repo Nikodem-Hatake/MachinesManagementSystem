@@ -1,0 +1,22 @@
+﻿@page "/"
+
+<PageTitle>Home</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <MudGrid Justify="Justify.Center" Spacing="5">
+            <MudItem xs="6" lg="4">
+                <MudPaper class="d-flex flex-wrap justify-center align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.StackedBarChart" Size="MudBlazor.Size.Large"></MudIcon>
+                    <MudLink Href="/latestRaports" Typo="Typo.h3">Latest raports</MudLink>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </Authorized>
+    <NotAuthorized>
+        @if(_isFirstRender)
+        {
+            <RedirectToComponent Page="/login"/>
+        }
+    </NotAuthorized>
+</AuthorizeView>

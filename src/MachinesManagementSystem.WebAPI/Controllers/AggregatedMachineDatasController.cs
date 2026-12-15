@@ -49,6 +49,7 @@ public class AggregatedMachineDatasController(IAggregatedMachineDatasService agg
     public async Task<ActionResult<List<AggregatedMachineDatasForMachineResponse>>> 
         GetLatestAggregatedMachineDatasForMachinesForService()
     {
-        return Ok(await aggregatedMachineDatasService.GetLatestAggregatedMachineDatasForEveryMachine());
+        await aggregatedMachineDatasService.GetLatestAggregatedMachineDatasForEveryMachine();
+        return Ok();
     }
 }

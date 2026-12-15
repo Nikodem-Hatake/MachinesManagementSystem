@@ -7,7 +7,8 @@ public interface IMachinesRepository
 {
     Task<bool> AddMachine(Machine machine);
     Task<Machine?> GetMachine(Guid machineId);
-    Task<List<Machine>> GetMachines();
+    Task<List<Machine>> GetMachinesForService();
+    Task<List<Machine>> GetMachinesForUser();
     Task<bool> UpdateMachine(Machine machine, MachineDataValueType? valueType, bool removeValueType);
     Task<bool> UpdateMachineConnectionStatus(Guid machineId, ConnectionStatus connectionStatus);
 }

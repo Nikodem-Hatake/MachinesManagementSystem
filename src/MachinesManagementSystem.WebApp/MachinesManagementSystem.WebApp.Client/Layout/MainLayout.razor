@@ -1,0 +1,16 @@
+﻿@inherits LayoutComponentBase
+
+<MudDialogProvider/>
+<MudSnackbarProvider/>
+<MudPopoverProvider/>
+<MudThemeProvider/>
+
+<MudLayout style="height: 100vh">
+    <AppBarLayout/>
+
+    <MudMainContent style="height: 100%">
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" style="height: 100%">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
