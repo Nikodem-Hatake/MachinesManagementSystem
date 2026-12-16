@@ -14,8 +14,8 @@ public class MachineDatasService(IMachineDatasRepository machineDatasRepository)
             CollectedAtDate = machineDataAddRequest.CollectedAtDate,
             Id = Guid.NewGuid(),
             MachineId = machineDataAddRequest.MachineId,
-            Value = machineDataAddRequest.Value,
-            ValueType = machineDataAddRequest.ValueType,
+            MachineValueTypeToCheckId = machineDataAddRequest.MachineValueTypeToCheckId,
+            Value = machineDataAddRequest.Value
         };
         return await machineDatasRepository.AddMachineData(machineData);
     }

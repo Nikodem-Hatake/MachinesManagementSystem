@@ -3,6 +3,7 @@ using MachinesManagementSystem.MachinesManager.ServiceContracts;
 using MachinesManagementSystem.Shared;
 using MachinesManagementSystem.Shared.DTO.MachineDatas;
 using MachinesManagementSystem.Shared.DTO.Machines;
+using MachinesManagementSystem.Shared.DTO.MachineDataValueTypeToCheck;
 using MachinesManagementSystem.Shared.Enums;
 using RabbitMQ.Client.Events;
 using System.Text;
@@ -14,7 +15,24 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
     IQueueDataAdder queueDataAdder, ILogger<FakeMachinesManager> logger, ISqLiteDatabaseService 
     sqLiteDatabaseService) : IMachinesManager
 {
+    private JsonSerializerOptions _jsonSerializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
     private List<MachineForServiceResponse> _machines = [];
+
+    private bool AddMachineValueTypeToCheck(MachineDataValueTypeToCheckForServiceResponse machineValueTypeToCheck)
+    {
+        var machine = _machines.FirstOrDefault(x => x.MachineId == machineValueTypeToCheck.MachineId);
+        if(machine is null || machine.ValueTypesToCheck.Any(x => x.MachineDataValueTypeToCheckId 
+            == machineValueTypeToCheck.MachineDataValueTypeToCheckId))
+        {
+            return false;
+        }
+
+        machine.ValueTypesToCheck.Add(machineValueTypeToCheck);
+        return true;
+    }
 
     public async Task ConnectToMachines()
     {
@@ -50,19 +68,16 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
         _machines.Remove(machine);
     }
 
-    private MachineDataAddRequest GenerateRandomData(Guid machineId, MachineDataValueType valueType)
+    private MachineDataAddRequest GenerateRandomData(Guid machineId, 
+        MachineDataValueTypeToCheckForServiceResponse valueType)
     {
         return new()
         {
             CollectedAtDate = DateTime.UtcNow,
             MachineId = machineId,
-            Value = valueType switch
-            {
-                MachineDataValueType.temperature => Random.Shared.NextDouble() * 90.0 + 30.0,
-                MachineDataValueType.motorsSpeed => Random.Shared.NextDouble() * 15.0 + 10.0,
-                MachineDataValueType.processedResourcesSinceChecking => Random.Shared.Next(3),
-            },
-            ValueType = valueType
+            Value = Random.Shared.NextDouble() + Random.Shared.Next
+                ((int)valueType.MachineDataValueTypeToCheckMinValue, (int)valueType.MachineDataValueTypeToCheckMaxValue),
+            MachineValueTypeToCheckId = valueType.MachineDataValueTypeToCheckId
         };
     }
 
@@ -86,21 +101,27 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
         {
             switch(machineChangesDTO.MachineChangeType)
             {
+                case MachineChangeType.addMachineValueTypeToCheck:
+                {
+                    return AddMachineValueTypeToCheck(JsonSerializer.Deserialize
+                        <MachineDataValueTypeToCheckForServiceResponse>(machineChangesDTO.ObjectJSON,
+                        _jsonSerializerOptions));
+                }
                 case MachineChangeType.connectNewMachine:
                 {
                     return ConnectToNewMachine(JsonSerializer.Deserialize<MachineForServiceResponse>
-                        (machineChangesDTO.ObjectJSON, new JsonSerializerOptions()
-                        {
-                            PropertyNameCaseInsensitive = true
-                        }));
+                        (machineChangesDTO.ObjectJSON, _jsonSerializerOptions));
+                }
+                case MachineChangeType.removeMachineValueTypeToCheck:
+                {
+                    return RemoveMachineValueTypeToCheck(JsonSerializer.Deserialize
+                        <MachineDataValueTypeToCheckRemoveRequest>(machineChangesDTO.ObjectJSON, 
+                        _jsonSerializerOptions));
                 }
                 case MachineChangeType.updateMachine:
                 {
                     return UpdateMachine(JsonSerializer.Deserialize<MachineUpdateRequest>
-                        (machineChangesDTO.ObjectJSON, new JsonSerializerOptions()
-                        {
-                            PropertyNameCaseInsensitive = true
-                        }));
+                        (machineChangesDTO.ObjectJSON, _jsonSerializerOptions));
                 }
             }
         }
@@ -140,6 +161,20 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
         }
     }
 
+    private bool RemoveMachineValueTypeToCheck(MachineDataValueTypeToCheckRemoveRequest request)
+    {
+        var machine = _machines.FirstOrDefault(x => x.ValueTypesToCheck.Any(x => x.MachineDataValueTypeToCheckId
+            == request.MachineDataValueTypeToCheckId));
+        if(machine is null)
+        {
+            return false;
+        }
+
+        var valueTypeToRemove = machine.ValueTypesToCheck.First(x => x.MachineDataValueTypeToCheckId
+            == request.MachineDataValueTypeToCheckId);
+        machine.ValueTypesToCheck.Remove(valueTypeToRemove);
+        return true;
+    }
     private async Task SendMachineConnectionUpdateToQueue(MachineForServiceResponse machine)
     {
         try
@@ -220,23 +255,11 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
         if(machineUpdateRequest.IpAddress is null)
         {
             DisconnectMachine(machine);
-            return true;
         }
-
-        if(machineUpdateRequest.IsDataValueTypeNeedsToBeRemovedFromChecking)
+        else
         {
-            machine.ValueTypesToCheck.Remove(machineUpdateRequest.DataValueType.Value);
+            machine.IpAddress = machineUpdateRequest.IpAddress;
         }
-        else if(machineUpdateRequest.DataValueType is not null)
-        {
-            if (machine.ValueTypesToCheck.Any(x => x == machineUpdateRequest.DataValueType.Value))
-            {
-                return false;
-            }
-
-            machine.ValueTypesToCheck.Add(machineUpdateRequest.DataValueType.Value);
-        }
-
         return true;
     }
 }

@@ -114,10 +114,12 @@ builder.Services.AddScoped<IAggregatedMachineDatasService, AggregatedMachineData
 builder.Services.AddScoped<IJWTService, JWTService>();
 builder.Services.AddScoped<IMachinesService, MachinesService>();
 builder.Services.AddScoped<IMachineDatasService, MachineDatasService>();
+builder.Services.AddScoped<IMachineDataValueTypesToCheckRepository, MachineDataValueTypesToCheckRepository>();
 builder.Services.AddScoped<IQueueMachineChangesSender, QueueMachineChangesSender>();
 builder.Services.AddScoped<IAggregatedMachineDatasRepository, AggregatedMachineDatasRepository>();
 builder.Services.AddScoped<IMachinesRepository, MachinesRepository>();
 builder.Services.AddScoped<IMachineDatasRepository, MachineDatasRepository>();
+builder.Services.AddScoped<IMachineDataValueTypesToCheckService, MachineDataValueTypesToCheckService>();
 
 var app = builder.Build();
 

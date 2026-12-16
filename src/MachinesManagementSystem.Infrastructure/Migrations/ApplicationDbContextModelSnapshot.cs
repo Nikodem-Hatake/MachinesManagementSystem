@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214090552_AggregatedMachineDatas";
+    public override string LastMigrationId => "20261216075506_MachineDataValueTypesToCheckConstraints";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -33,9 +33,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
-                b.Property<short>("AggregatedMachineDataValueType")
-                    .HasColumnType("smallint");
-
                 b.Property<DateTime>("AggregationDateTime")
                     .HasColumnType("timestamp without time zone");
 
@@ -46,6 +43,9 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("double precision");
 
                 b.Property<Guid>("MachineId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("MachineValueTypeToCheckId")
                     .HasColumnType("uuid");
 
                 b.Property<double>("Max")
@@ -95,28 +95,42 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("MachineId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid>("MachineValueTypeToCheckId")
+                    .HasColumnType("uuid");
+
                 b.Property<double>("Value")
                     .HasColumnType("double precision");
-
-                b.Property<short>("ValueType")
-                    .HasColumnType("smallint");
 
                 b.HasKey("Id");
 
                 b.ToTable("MachineDatas");
             });
 
-        modelBuilder.Entity("MachinesManagementSystem.Domain.Entities.MachineValueTypeToCheck", b =>
+        modelBuilder.Entity("MachinesManagementSystem.Domain.Entities.MachineDataValueTypeToCheck", b =>
             {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
                 b.Property<Guid>("MachineId")
                     .HasColumnType("uuid");
 
-                b.Property<short>("ValueTypeToCheck")
-                    .HasColumnType("smallint");
+                b.Property<double>("MaxValue")
+                    .HasColumnType("double precision");
 
-                b.HasKey("MachineId", "ValueTypeToCheck");
+                b.Property<double>("MinValue")
+                    .HasColumnType("double precision");
 
-                b.ToTable("MachineValueTypesToCheck");
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MachineId");
+
+                b.ToTable("MachineDataValueTypesToCheck");
             });
 
         modelBuilder.Entity("MachinesManagementSystem.Domain.Identity.ApplicationRole", b =>
@@ -321,7 +335,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
-        modelBuilder.Entity("MachinesManagementSystem.Domain.Entities.MachineValueTypeToCheck", b =>
+        modelBuilder.Entity("MachinesManagementSystem.Domain.Entities.MachineDataValueTypeToCheck", b =>
             {
                 b.HasOne("MachinesManagementSystem.Domain.Entities.Machine", null)
                     .WithMany("MachineValueTypesToCheck")

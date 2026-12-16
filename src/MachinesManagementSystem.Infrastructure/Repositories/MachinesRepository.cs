@@ -43,16 +43,14 @@ public class MachinesRepository(IDbContextFactory<ApplicationDbContext> dbContex
         using var dbContext = await dbContextFactory.CreateDbContextAsync();
         return await dbContext.Machines
             .AsNoTracking()
+            .Include(x => x.MachineValueTypesToCheck)
             .ToListAsync();
     }
 
-    public async Task<bool> UpdateMachine(Machine machine, 
-        MachineDataValueType? valueType, bool removeValueType)
+    public async Task<bool> UpdateMachine(Machine machine)
     {
         using var dbContext = await dbContextFactory.CreateDbContextAsync();
-        var machineToUpdate = await dbContext.Machines
-            .Include(x => x.MachineValueTypesToCheck)
-            .FirstOrDefaultAsync(x => x.Id == machine.Id);
+        var machineToUpdate = await dbContext.Machines.FirstOrDefaultAsync(x => x.Id == machine.Id);
         if(machineToUpdate is null)
         {
             return false;
@@ -60,33 +58,6 @@ public class MachinesRepository(IDbContextFactory<ApplicationDbContext> dbContex
 
         machineToUpdate.IpAddress = machine.IpAddress;
         machineToUpdate.Name = machine.Name;
-        if(removeValueType)
-        {
-            var valueTypeToRemove = machineToUpdate.MachineValueTypesToCheck.FirstOrDefault
-                (x => x.MachineId == machine.Id && x.ValueTypeToCheck == valueType.Value);
-            if(valueTypeToRemove is null)
-            {
-                return false;
-            }
-
-            machineToUpdate.MachineValueTypesToCheck.Remove(valueTypeToRemove);
-        }
-        else if(valueType is not null)
-        {
-            var valueTypeToAdd = machineToUpdate.MachineValueTypesToCheck.FirstOrDefault
-                (x => x.MachineId == machine.Id && x.ValueTypeToCheck == valueType.Value);
-            if(valueTypeToAdd is not null)
-            {
-                return false;
-            }
-
-            machineToUpdate.MachineValueTypesToCheck.Add(new()
-            {
-                MachineId = machine.Id,
-                ValueTypeToCheck = valueType.Value
-            });
-        }
-
         dbContext.Machines.Update(machineToUpdate);
         await dbContext.SaveChangesAsync();
         return true;

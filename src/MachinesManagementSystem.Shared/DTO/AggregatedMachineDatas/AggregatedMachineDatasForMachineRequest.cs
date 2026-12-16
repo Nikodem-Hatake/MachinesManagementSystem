@@ -7,7 +7,7 @@ public class AggregatedMachineDatasForMachineRequest
 {
     public DateTime AggregationDateTime { get; set; }
     public AggregationDuration AggregationDuration { get; set; }
-    [Range(1, 10)]
+    [Range(1, 15)]
     public int HowMany { get; set; }
     public Guid MachineId { get; set; }
 }

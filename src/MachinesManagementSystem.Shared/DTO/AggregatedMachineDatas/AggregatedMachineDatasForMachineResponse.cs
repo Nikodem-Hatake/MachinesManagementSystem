@@ -1,4 +1,6 @@
-﻿namespace MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
+﻿using MachinesManagementSystem.Shared.DTO.Machines;
+
+namespace MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
 
 public class AggregatedMachineDatasForMachineResponse
 {

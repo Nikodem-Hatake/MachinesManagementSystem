@@ -19,7 +19,7 @@ public class Machine
     [MinLength(3)]
     [Required]
     public string Name { get; set; }
-    public virtual ICollection<MachineValueTypeToCheck> MachineValueTypesToCheck { get; set; }
+    public virtual ICollection<MachineDataValueTypeToCheck> MachineValueTypesToCheck { get; set; }
 
     public MachineForServiceResponse ToForServiceResponse()
     {
@@ -27,7 +27,7 @@ public class Machine
         {
             IpAddress = IpAddress,
             MachineId = Id,
-            ValueTypesToCheck = MachineValueTypesToCheck.Select(x => x.ValueTypeToCheck).ToList()
+            ValueTypesToCheck = MachineValueTypesToCheck.Select(x => x.ToForServiceResponse()).ToList()
         };
     }
 
@@ -36,7 +36,8 @@ public class Machine
         return new()
         {
             MachineId = Id,
-            MachineName = Name
+            MachineName = Name,
+            MachineValueTypesToCheck = MachineValueTypesToCheck.Select(x => x.ToResponse()).ToList()
         };
     }
 }

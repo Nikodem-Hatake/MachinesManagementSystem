@@ -16,13 +16,13 @@ public class AggregatedMachineDatasRepository(IDbContextFactory<ApplicationDbCon
     }
 
     public async Task<AggregatedMachineData?> GetAggregatedMachineData(DateTime aggregationDateTime, 
-        AggregationDuration aggregationDuration, Guid machineId, MachineDataValueType valueType)
+        AggregationDuration aggregationDuration, Guid machineId, Guid machineDataValueTypeId)
     {
         using var dbContext = await dbContextFactory.CreateDbContextAsync();
         return await dbContext.AggregatedMachineDatas
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.AggregationDateTime == aggregationDateTime
                 && x.AggregationDuration == aggregationDuration && x.MachineId == machineId
-                && x.AggregatedMachineDataValueType == valueType);
+                && x.MachineValueTypeToCheckId == machineDataValueTypeId);
     }
 }

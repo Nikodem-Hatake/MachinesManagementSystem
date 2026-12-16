@@ -1,5 +1,7 @@
 ﻿using MachinesManagementSystem.Core.ServiceContracts;
 using MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
+using MachinesManagementSystem.Shared.Enums;
+using MachinesManagementSystem.Shared.Validators;
 using MachinesManagementSystem.WebAPI.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,36 +14,23 @@ public class AggregatedMachineDatasController(IAggregatedMachineDatasService agg
     : ControllerBase
 {
     [Authorize]
-    [HttpGet]
-    public async Task<IActionResult> GetAggregatedMachineDatasForMachine
-        (AggregatedMachineDatasForMachineRequest request)
+    [HttpGet("{machineId:guid}/{aggregationDateTime:datetime}/{aggregationDuration}/{howMany:int}")]
+    public async Task<IActionResult> GetAggregatedMachineDatasForMachine(Guid machineId, 
+        DateTime aggregationDateTime, [EnumValidator(typeof(AggregationDuration))] 
+        AggregationDuration aggregationDuration, int howMany)
     {
-        var response = await aggregatedMachineDatasService.GetAggregatedMachineDatasForMachine(request);
+        var response = await aggregatedMachineDatasService.GetAggregatedMachineDatasForMachine(new()
+        {
+            AggregationDateTime = aggregationDateTime,
+            AggregationDuration = aggregationDuration,
+            HowMany = howMany,
+            MachineId = machineId
+        });
         if(response is null)
         {
             return BadRequest();
         }
         return Ok(response);
-    }
-
-    [Authorize]
-    [HttpGet("latest/{machineId:guid}")]
-    public async Task<IActionResult> GetLatestAggregatedMachineDatasForMachine(Guid machineId)
-    {
-        var response = await aggregatedMachineDatasService.GetLatestAggregatedMachineDatasForMachine(machineId);
-        if(response is null)
-        {
-            return BadRequest();
-        }
-        return Ok(response);
-    }
-
-    [Authorize]
-    [HttpGet("latest")]
-    public async Task<ActionResult<List<AggregatedMachineDatasForMachineResponse>>> 
-        GetLatestAggregatedMachineDatasForMachines()
-    {
-        return Ok(await aggregatedMachineDatasService.GetLatestAggregatedMachineDatasForEveryMachine());
     }
 
     [ServiceFilter<APIKeyAuthorizationFilter>]

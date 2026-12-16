@@ -1,12 +1,12 @@
-﻿<MudSelect Label="Machine" ValueChanged="OnMachineValueChanged" T="MachineResponse">
+﻿<MudSelect @bind-Value="_selectedMachineAccessor" Label="Machine" T="MachineResponse">
     @foreach(var machine in Machines)
     {
         <MudSelectItem Value="machine">@machine.MachineName</MudSelectItem>
     }
 </MudSelect>
-<MudSelect Label="Filter by" ValueChanged="OnFilterByMachineDataValueTypeChanged" T="MachineDataValueType">
-    @foreach(var dataValueType in Enum.GetValues<MachineDataValueType>())
+<MudSelect Label="Filter by" ValueChanged="OnFilterByMachineDataValueTypeChanged" T="MachineDataValueTypeToCheckResponse">
+    @foreach(var dataValueType in _selectedMachine.MachineValueTypesToCheck)
     {
-        <MudSelectItem Value="dataValueType">@dataValueType</MudSelectItem>
+        <MudSelectItem Value="dataValueType">@dataValueType.MachineDataValueTypeToCheckName</MudSelectItem>
     }
 </MudSelect>

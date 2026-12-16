@@ -6,6 +6,6 @@ public interface IAggregatedMachineDatasService
 {
     Task<AggregatedMachineDatasForMachineResponse?> GetAggregatedMachineDatasForMachine
         (AggregatedMachineDatasForMachineRequest request);
-    Task<List<AggregatedMachineDatasForMachineResponse>> GetLatestAggregatedMachineDatasForEveryMachine();
-    Task<AggregatedMachineDatasForMachineResponse?> GetLatestAggregatedMachineDatasForMachine(Guid machineId);
+    Task GetLatestAggregatedMachineDatasForEveryMachine();
+    Task GetLatestAggregatedMachineDatasForMachine(Guid machineId);
 }

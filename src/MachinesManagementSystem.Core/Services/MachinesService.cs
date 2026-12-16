@@ -58,8 +58,7 @@ public class MachinesService(IMachinesRepository machinesRepository) : IMachines
             return false;
         }
 
-        return await machinesRepository.UpdateMachine(machine, machineUpdateRequest.DataValueType, 
-            machineUpdateRequest.IsDataValueTypeNeedsToBeRemovedFromChecking);
+        return await machinesRepository.UpdateMachine(machine);
     }
 
     public async Task<bool> UpdateMachineConnectionStatus

@@ -1,7 +1,7 @@
 ﻿<ApexChart
-@ref="_chart"
+    @ref="_chart"
+    Options="_chartOptions"
     TItem="AggregatedMachineDataForDateTimeResponse"
-    Title="Latest raport"
 >
     <ApexPointSeries 
         Items="_filteredAggregatedMachineDatas"
@@ -9,16 +9,16 @@
         SeriesType="SeriesType.Bar"
         TItem="AggregatedMachineDataForDateTimeResponse"
         XValue="x => x.AggregationDateTime.ToString(GlobalConstants.AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)"
-        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.AggregatedMachineDataValueType 
-            == _machineDataValueToFilterBy).Min"
+        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.MachineValueTypeToCheckId 
+            == _machineDataValueToFilterBy.MachineDataValueTypeToCheckId).Min"
     />
     <ApexPointSeries Items="_filteredAggregatedMachineDatas"
         Name="Max"
         SeriesType="SeriesType.Bar"
         TItem="AggregatedMachineDataForDateTimeResponse"
         XValue="x => x.AggregationDateTime.ToString(GlobalConstants.AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)"
-        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.AggregatedMachineDataValueType 
-            == _machineDataValueToFilterBy).Max"
+        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.MachineValueTypeToCheckId 
+            == _machineDataValueToFilterBy.MachineDataValueTypeToCheckId).Max"
     />
     <ApexPointSeries 
         Items="_filteredAggregatedMachineDatas"
@@ -26,7 +26,7 @@
         SeriesType="SeriesType.Bar"
         TItem="AggregatedMachineDataForDateTimeResponse"
         XValue="x => x.AggregationDateTime.ToString(GlobalConstants.AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)"
-        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.AggregatedMachineDataValueType 
-            == _machineDataValueToFilterBy).Avg"
+        YValue="x => (decimal)x.AggregatedMachineDatas.First(x => x.MachineValueTypeToCheckId 
+            == _machineDataValueToFilterBy.MachineDataValueTypeToCheckId).Avg"
     />
 </ApexChart>

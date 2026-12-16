@@ -14,7 +14,7 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
     IDistributedCache distributedCache) : IAggregatedMachineDatasService
 {
     private async Task<AggregatedMachineData?> AggregateMachineData(Guid machineId, 
-        AggregationDuration aggregationDuration, MachineDataValueType valueType, DateTime startDateTime)
+        AggregationDuration aggregationDuration, Guid valueTypeId, DateTime startDateTime)
     {
         var endDateTime = aggregationDuration switch
         {
@@ -27,7 +27,7 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
             _ => startDateTime.AddMinutes(2)
         };
         var machineDatas = await machineDatasRepository.GetMachineDatasForAggregation(startDateTime,
-            endDateTime, machineId, valueType);
+            endDateTime, machineId, valueTypeId);
         if(machineDatas.Count == 0)
         {
             return null;
@@ -35,12 +35,12 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
 
         return new()
         {
-            AggregatedMachineDataValueType = valueType,
             AggregationDateTime = startDateTime,
             AggregationDuration = aggregationDuration,
             Avg = machineDatas.Average(x => x.Value),
             Id = Guid.NewGuid(),
             MachineId = machineId,
+            MachineValueTypeToCheckId = valueTypeId,
             Max = machineDatas.Max(x => x.Value),
             Min = machineDatas.Min(x => x.Value)
         };
@@ -49,7 +49,8 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
     private void ClearDateTimeUnnecessaryValues(ref DateTime startDateTime, AggregationDuration duration)
     {
         startDateTime = DateTime.ParseExact(startDateTime.ToString(GlobalConstants.
-            AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT), GlobalConstants.AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT, null);
+            AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT), GlobalConstants
+            .AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT, null);
         switch(duration)
         {
             case AggregationDuration.twoMinutes:
@@ -104,12 +105,13 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
         AggregatedMachineDatasForMachineResponse response = new()
         {
             AggregatedMachineDatasForDateTimes = [],
-            MachineId = request.MachineId
+            MachineId = machine.Id
         };
 
         for(int i = 0; i < request.HowMany; ++i)
         {
-            response.AggregatedMachineDatasForDateTimes.Add(await GetAggregatedMachineDatasForMachineForEveryValueType
+            response.AggregatedMachineDatasForDateTimes.Add(await 
+                GetAggregatedMachineDatasForMachineForEveryValueType
                 (request, machine, startDateTime, i));
         }
         return response;
@@ -118,12 +120,58 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
     private async Task<AggregatedMachineDataForDateTimeResponse> GetAggregatedMachineDatasForMachineForEveryValueType
         (AggregatedMachineDatasForMachineRequest request, Machine machine, DateTime startDateTime, int iteration)
     {
+        startDateTime = GetNextDateTime(ref startDateTime, request.AggregationDuration, iteration);
+
+        var cacheKey = $"aggregated/{machine.Id}/{startDateTime.ToString(GlobalConstants
+            .AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)}/{request.AggregationDuration}";
+        var cacheResult = await distributedCache.GetStringAsync(cacheKey);
+        if(cacheResult is not null)
+        {
+            return JsonSerializer.Deserialize<AggregatedMachineDataForDateTimeResponse>(cacheResult);
+        }
+
         AggregatedMachineDataForDateTimeResponse response = new()
         {
             AggregatedMachineDatas = [],
             AggregationDateTime = startDateTime
         };
-        startDateTime = request.AggregationDuration switch
+
+        foreach(var valueType in machine.MachineValueTypesToCheck)
+        {
+            var aggregatedMachineData = await GetSingleAggregatedMachineData(request.MachineId,
+                request.AggregationDuration, valueType.Id, startDateTime);
+            if(aggregatedMachineData is not null)
+            {
+                response.AggregatedMachineDatas.Add(aggregatedMachineData);
+            }
+        }
+        await SaveInCache(response, cacheKey);
+        return response;
+    }
+
+    public async Task GetLatestAggregatedMachineDatasForEveryMachine()
+    {
+        foreach(var machine in await machinesRepository.GetMachinesForUser())
+        {
+            await GetLatestAggregatedMachineDatasForMachine(machine.Id);
+        }
+    }
+
+    public async Task GetLatestAggregatedMachineDatasForMachine(Guid machineId)
+    {
+        await GetAggregatedMachineDatasForMachine(new()
+        {
+            AggregationDateTime = DateTime.UtcNow.AddMinutes(-2),
+            AggregationDuration = AggregationDuration.twoMinutes,
+            HowMany = 1,
+            MachineId = machineId
+        });
+    }
+
+    private DateTime GetNextDateTime(ref DateTime startDateTime, AggregationDuration aggregationDuration, 
+        int iteration)
+    {
+        return aggregationDuration switch
         {
             AggregationDuration.twoMinutes => startDateTime.AddMinutes(2 * iteration),
             AggregationDuration.tenMinutes => startDateTime.AddMinutes(10 * iteration),
@@ -133,59 +181,21 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
             AggregationDuration.oneMonth => startDateTime.AddMonths(iteration),
             _ => startDateTime,
         };
-
-        foreach(var valueType in machine.MachineValueTypesToCheck)
-        {
-            response.AggregatedMachineDatas.Add(await GetSingleAggregatedMachineData(request.MachineId,
-                request.AggregationDuration, valueType.ValueTypeToCheck, startDateTime));
-        }
-        return response;
-    }
-
-    public async Task<List<AggregatedMachineDatasForMachineResponse>> GetLatestAggregatedMachineDatasForEveryMachine()
-    {
-        List<AggregatedMachineDatasForMachineResponse> response = [];
-        foreach(var machine in await machinesRepository.GetMachinesForUser())
-        {
-            response.Add(await GetLatestAggregatedMachineDatasForMachine(machine.Id));
-        }
-        return response;
-    }
-
-    public async Task<AggregatedMachineDatasForMachineResponse?> GetLatestAggregatedMachineDatasForMachine
-        (Guid machineId)
-    {
-        return await GetAggregatedMachineDatasForMachine(new()
-        {
-            AggregationDateTime = DateTime.UtcNow.AddMinutes(-2),
-            AggregationDuration = AggregationDuration.twoMinutes,
-            HowMany = 1,
-            MachineId = machineId
-        });
     }
 
     private async Task<AggregatedMachineDataResponse?> GetSingleAggregatedMachineData(Guid machineId, 
-        AggregationDuration aggregationDuration, MachineDataValueType valueType, DateTime startDateTime)
+        AggregationDuration aggregationDuration, Guid valueTypeId, DateTime startDateTime)
     {
-        var cacheKey = $"aggregated/{machineId}/{startDateTime.ToString(GlobalConstants
-            .AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)}/{aggregationDuration}/{valueType}";
-
-        var cacheResult = await distributedCache.GetStringAsync(cacheKey);
-        if(cacheResult is not null)
-        {
-            return JsonSerializer.Deserialize<AggregatedMachineDataResponse>(cacheResult);
-        }
-
         var aggregatedMachineData = await aggregatedMachineDatasRepository.GetAggregatedMachineData
-            (startDateTime, aggregationDuration, machineId, valueType);
+            (startDateTime, aggregationDuration, machineId, valueTypeId);
         if(aggregatedMachineData is not null)
         {
             var responseFromDatabase = aggregatedMachineData.ToResponse();
-            await SaveInCache(responseFromDatabase, cacheKey);
             return responseFromDatabase;
         }
 
-        aggregatedMachineData = await AggregateMachineData(machineId, aggregationDuration, valueType, startDateTime);
+        aggregatedMachineData = await AggregateMachineData(machineId, aggregationDuration, valueTypeId, 
+            startDateTime);
         if(aggregatedMachineData is null)
         {
             return null;
@@ -193,7 +203,6 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
         
         await aggregatedMachineDatasRepository.AddAggregatedMachineData(aggregatedMachineData);
         var response = aggregatedMachineData.ToResponse();
-        await SaveInCache(response, cacheKey);
         return response;
     }
 
@@ -212,7 +221,7 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
         };
     }
 
-    private async Task SaveInCache(AggregatedMachineDataResponse aggregatedMachineDataResponse,
+    private async Task SaveInCache(AggregatedMachineDataForDateTimeResponse aggregatedMachineDataResponse,
         string cacheKey)
     {
         await distributedCache.SetStringAsync(cacheKey, JsonSerializer.Serialize(aggregatedMachineDataResponse),

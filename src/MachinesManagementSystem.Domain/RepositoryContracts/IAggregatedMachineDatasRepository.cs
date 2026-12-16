@@ -7,5 +7,5 @@ public interface IAggregatedMachineDatasRepository
 {
     Task AddAggregatedMachineData(AggregatedMachineData aggregatedMachineData);
     Task<AggregatedMachineData?> GetAggregatedMachineData(DateTime aggregationDateTime,
-        AggregationDuration aggregationDuration, Guid machineId, MachineDataValueType valueType);
+        AggregationDuration aggregationDuration, Guid machineId, Guid machineDataValueTypeId);
 }

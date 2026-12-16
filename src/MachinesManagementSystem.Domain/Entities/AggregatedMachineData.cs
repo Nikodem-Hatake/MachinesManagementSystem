@@ -7,13 +7,13 @@ namespace MachinesManagementSystem.Domain.Entities;
 
 public class AggregatedMachineData
 {
-    public MachineDataValueType AggregatedMachineDataValueType { get; set; }
     public DateTime AggregationDateTime { get; set; }
     public AggregationDuration AggregationDuration { get; set; }
     public double Avg { get; set; }
     [Key]
     public Guid Id { get; set; }
     public Guid MachineId { get; set; }
+    public Guid MachineValueTypeToCheckId { get; set; }
     public double Max { get; set; }
     public double Min { get; set; }
 
@@ -22,7 +22,7 @@ public class AggregatedMachineData
         return new()
         {
             Avg = Avg,
-            AggregatedMachineDataValueType = AggregatedMachineDataValueType,
+            MachineValueTypeToCheckId = MachineValueTypeToCheckId,
             Max = Max,
             Min = Min
         };

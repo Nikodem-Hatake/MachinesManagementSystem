@@ -1,3 +1,4 @@
+using MachinesManagementSystem.Shared.DTO.MachineDataValueTypeToCheck;
 using MachinesManagementSystem.Shared.DTO.Machines;
 using MachinesManagementSystem.Shared.Enums;
 using MachinesManagementSystem.WebApp.Client.Controls.Raports;
@@ -52,7 +53,8 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
         StateHasChanged();
     }
 
-    private async Task OnFilterByMachineDataValueTypeSelected(MachineDataValueType machineDataValueType)
+    private async Task OnFilterByMachineDataValueTypeSelected(MachineDataValueTypeToCheckResponse 
+        machineDataValueType)
     {
         await _chartComponent.FilterChartValues(machineDataValueType);
     }
