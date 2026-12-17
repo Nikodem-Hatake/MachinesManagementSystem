@@ -1,17 +1,21 @@
-﻿using MachinesManagementSystem.Core.ServiceContracts;
+﻿using MachinesManagementSystem.Core.Hubs;
+using MachinesManagementSystem.Core.ServiceContracts;
 using MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
 using MachinesManagementSystem.Shared.Enums;
+using MachinesManagementSystem.Shared.HubClients;
 using MachinesManagementSystem.Shared.Validators;
 using MachinesManagementSystem.WebAPI.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace MachinesManagementSystem.WebAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class AggregatedMachineDatasController(IAggregatedMachineDatasService aggregatedMachineDatasService) 
-    : ControllerBase
+public class AggregatedMachineDatasController(IAggregatedMachineDatasService aggregatedMachineDatasService,
+    IHubContext<LatestAggregatedMachineDatasHub, ILatestAggregatedMachineDatasHubClient> 
+    latestAggregatedMachineDatasHub) : ControllerBase
 {
     [Authorize]
     [HttpGet("{machineId:guid}/{aggregationDateTime:datetime}/{aggregationDuration}/{howMany:int}")]
@@ -39,6 +43,7 @@ public class AggregatedMachineDatasController(IAggregatedMachineDatasService agg
         GetLatestAggregatedMachineDatasForMachinesForService()
     {
         await aggregatedMachineDatasService.GetLatestAggregatedMachineDatasForEveryMachine();
+        await latestAggregatedMachineDatasHub.Clients.All.OnNewLatestAggregatedMachineData();
         return Ok();
     }
 }

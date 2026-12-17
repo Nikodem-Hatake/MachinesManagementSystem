@@ -4,13 +4,17 @@
 
 <AuthorizeView>
     <Authorized>
-        <MudGrid Justify="Justify.Center" Spacing="5">
-            <MudItem xs="6" lg="4">
-                <MudPaper class="d-flex flex-wrap justify-center align-center">
-                    <MudIcon Icon="@Icons.Material.Filled.StackedBarChart" Size="MudBlazor.Size.Large"></MudIcon>
-                    <MudLink Href="/latestRaports" Typo="Typo.h3">Latest raports</MudLink>
-                </MudPaper>
-            </MudItem>
+        <MudGrid class="align-center" Justify="Justify.Center" Spacing="5" style="height: 100%;">
+            <PageSelectComponent
+                Icon="@Icons.Material.Filled.ShowChart"
+                Link="/latestRaports"
+                Title="Latest raports"
+            />
+            <PageSelectComponent
+                Icon="@Icons.Material.Filled.BarChart"
+                Link="/raports"
+                Title="Custom raports"
+            />
         </MudGrid>
     </Authorized>
     <NotAuthorized>

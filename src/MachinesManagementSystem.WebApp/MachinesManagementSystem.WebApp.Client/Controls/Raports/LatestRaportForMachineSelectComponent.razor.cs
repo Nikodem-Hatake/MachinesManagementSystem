@@ -14,17 +14,28 @@ public partial class LatestRaportForMachineSelectComponent
     public EventCallback<MachineDataValueTypeToCheckResponse> OnFilterByMachineDataValueTypeChanged { get; set; }
     [Parameter]
     public EventCallback<MachineResponse> OnMachineValueChanged { get; set; }
-    private MachineResponse _selectedMachine = new()
-    {
-        MachineValueTypesToCheck = []
-    };
+    private MachineResponse _selectedMachine;
     private MachineResponse _selectedMachineAccessor
     {
         get => _selectedMachine;
         set
         {
             _selectedMachine = value;
+            _selectedValueTypeAccessor = null;
             OnMachineValueChanged.InvokeAsync(_selectedMachine);
+        }
+    }
+    private MachineDataValueTypeToCheckResponse? _selectedValueType;
+    private MachineDataValueTypeToCheckResponse? _selectedValueTypeAccessor
+    {
+        get => _selectedValueType;
+        set
+        {
+            _selectedValueType = value;
+            if(_selectedValueType is not null)
+            {
+                OnFilterByMachineDataValueTypeChanged.InvokeAsync(_selectedValueType);
+            }
         }
     }
 }

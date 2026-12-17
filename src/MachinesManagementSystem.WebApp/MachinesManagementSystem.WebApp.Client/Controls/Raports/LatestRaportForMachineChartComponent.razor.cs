@@ -44,37 +44,15 @@ public partial class LatestRaportForMachineChartComponent(IWebAPIService webAPIS
         await _chart.UpdateOptionsAsync(false, true, false);
     }
 
-    public async Task UpdateChartValues(MachineResponse machine)
+    public async Task UpdateChartValues(AggregatedMachineDatasForMachineResponse aggregatedMachineDatas,
+        string machineName)
     {
-        _machineName = machine.MachineName;
-        try
-        {
-            var response = await webAPIService.SendAsync(HttpMethod.Get, $"/api/aggregatedMachineDatas/{
-                machine.MachineId}/{DateTime.UtcNow.AddMinutes(-32).ToString(GlobalConstants.
-                DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{AggregationDuration.twoMinutes}/15");
-            response.EnsureSuccessStatusCode();
-            _aggregatedMachineDatas = await response.Content.ReadFromJsonAsync
-                <AggregatedMachineDatasForMachineResponse>();
-        }
-        catch(HttpRequestException e)
-        {
-            if(e.StatusCode is null)
-            {
-                snackbar.Add("Server is unavailable, try again later.", Severity.Warning);
-            }
-            else if(e.StatusCode == HttpStatusCode.Unauthorized)
-            {
-                navigationManager.NavigateTo("/login");
-                return;
-            }
-            else
-            {
-                snackbar.Add($"Server responded with HTTP status code: {e.StatusCode}", Severity.Error);
-            }
-        }
-        catch(Exception e)
-        {
-            snackbar.Add($"Unexpected error has occured: {e.Message}", Severity.Error);
-        }
+        _aggregatedMachineDatas = aggregatedMachineDatas;
+        _machineName = machineName;
+        _filteredAggregatedMachineDatas = [];
+        _chartOptions.Title.Text = $"Latest raport for {_machineName}";
+        await InvokeAsync(StateHasChanged);
+        await _chart.UpdateSeriesAsync();
+        await _chart.UpdateOptionsAsync(false, true, false);
     }
 }

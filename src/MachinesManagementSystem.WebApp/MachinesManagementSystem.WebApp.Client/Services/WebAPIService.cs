@@ -6,9 +6,8 @@ using System.Text.Json;
 
 namespace MachinesManagementSystem.WebApp.Client.Services;
 
-public class WebAPIService(IJSRuntime JSRuntime) : IWebAPIService
+public class WebAPIService(IJSRuntime JSRuntime, IConfiguration configuration) : IWebAPIService
 {
-    private const string WEB_API_ADDRESS = "http://localhost:5126";
     private JsonSerializerOptions _jsonSerializerOptions = new()
     {
         PropertyNameCaseInsensitive = true
@@ -28,8 +27,8 @@ public class WebAPIService(IJSRuntime JSRuntime) : IWebAPIService
         }
 
         using var client = new HttpClient();
-        var response = await client.PostAsJsonAsync($"{WEB_API_ADDRESS}/api/accounts/GenerateJWTToken", 
-            JWTTokenRequest);
+        var response = await client.PostAsJsonAsync($"{configuration.GetConnectionString
+            ("WebAPI")}/api/accounts/GenerateJWTToken", JWTTokenRequest);
         response.EnsureSuccessStatusCode();
 
         var authenticationResponse = JsonSerializer.Deserialize<AuthenticationResponse>
@@ -59,7 +58,7 @@ public class WebAPIService(IJSRuntime JSRuntime) : IWebAPIService
             await GetNewJWTToken();
         }
 
-        var request = new HttpRequestMessage(httpMethod, WEB_API_ADDRESS + endpoint);
+        var request = new HttpRequestMessage(httpMethod, configuration.GetConnectionString("WebAPI") + endpoint);
         await SetAuthorizationHeader(request);
 
         using var client = new HttpClient();
@@ -73,7 +72,7 @@ public class WebAPIService(IJSRuntime JSRuntime) : IWebAPIService
             await GetNewJWTToken();
         }
 
-        var request = new HttpRequestMessage(httpMethod, WEB_API_ADDRESS + endpoint)
+        var request = new HttpRequestMessage(httpMethod, configuration.GetConnectionString("WebAPI") + endpoint)
         {
             Content = JsonContent.Create(value)
         };
@@ -86,7 +85,7 @@ public class WebAPIService(IJSRuntime JSRuntime) : IWebAPIService
     public async Task<HttpResponseMessage> SendAsyncWithoutAuthorizationHeader<T>
         (HttpMethod httpMethod, string endpoint, T value)
     {
-        var request = new HttpRequestMessage(httpMethod, WEB_API_ADDRESS + endpoint)
+        var request = new HttpRequestMessage(httpMethod, configuration.GetConnectionString("WebAPI") + endpoint)
         {
             Content = JsonContent.Create(value)
         };

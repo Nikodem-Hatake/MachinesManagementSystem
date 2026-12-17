@@ -1,0 +1,40 @@
+﻿<MudTable 
+    Items="_aggregatedMachineDatas.AggregatedMachineDatasForDateTimes"
+    RowsPerPage="15"
+    T="AggregatedMachineDataForDateTimeResponse"
+>
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Latest raport for @_selectedMachine.MachineName</MudText>
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortBy="new Func<AggregatedMachineDataForDateTimeResponse, object>(x => x.AggregationDateTime)">Aggregation date time</MudTableSortLabel></MudTh>
+        <MudTh>Type</MudTh>
+        <MudTh>Min</MudTh>
+        <MudTh>Max</MudTh>
+        <MudTh>Avg</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        @if(context.AggregatedMachineDatas.Count > 0)
+        {
+            <MudTd>@context.AggregationDateTime</MudTd>
+            <MudTd colspan="4" Style="padding: 0;">
+                <MudTable
+                    Items="@context.AggregatedMachineDatas"
+                    T="AggregatedMachineDataResponse"
+                >
+                    <RowTemplate Context="AggregatedMachineData">
+                        <MudTd>
+                            @((_selectedMachine.MachineValueTypesToCheck.FirstOrDefault
+                                (x => x.MachineDataValueTypeToCheckId == AggregatedMachineData
+                                .MachineValueTypeToCheckId)?.MachineDataValueTypeToCheckName) ?? 
+                                AggregatedMachineData.MachineValueTypeToCheckId.ToString())
+                        </MudTd>
+                        <MudTd>@AggregatedMachineData.Min</MudTd>
+                        <MudTd>@AggregatedMachineData.Max</MudTd>
+                        <MudTd>@AggregatedMachineData.Avg</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudTd>
+        }
+    </RowTemplate>
+</MudTable>

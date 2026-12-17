@@ -13,5 +13,4 @@ builder.Services.AddScoped<IWebAPIService, WebAPIService>();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddMudServices();
 builder.Services.AddApexCharts();
-
 await builder.Build().RunAsync();

@@ -3,7 +3,7 @@ using MudBlazor;
 
 namespace MachinesManagementSystem.WebApp.Client.Controls;
 
-public partial class RedirectToComponent(NavigationManager navigationManager, ISnackbar snackbar)
+public partial class RedirectToComponent(NavigationManager navigationManager)
 {
     [Parameter]
     public string Page { get; set; }

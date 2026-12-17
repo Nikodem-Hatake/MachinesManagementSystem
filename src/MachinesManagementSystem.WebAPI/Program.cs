@@ -1,3 +1,4 @@
+using MachinesManagementSystem.Core.Hubs;
 using MachinesManagementSystem.Core.ServiceContracts;
 using MachinesManagementSystem.Core.Services;
 using MachinesManagementSystem.Domain.Identity;
@@ -47,6 +48,19 @@ builder.Services.AddAuthentication(options =>
             ValidateIssuer = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true
+        };
+        //SignalR hubs JWTToken handling.
+        options.Events = new()
+        {
+            OnMessageReceived = (context) =>
+            {
+                var token = context.Request.Query["access_token"];
+                if(!string.IsNullOrWhiteSpace(token))
+                {
+                    context.Token = token;
+                }
+                return Task.CompletedTask;
+            }
         };
     });
 builder.Services.AddAuthorization();
@@ -138,5 +152,6 @@ if(app.Environment.IsDevelopment())
     app.ApplyMigrations();
 }
 app.MapControllers();
+app.MapHub<LatestAggregatedMachineDatasHub>("/hubs/latestAggregatedMachineDatas");
 
 app.Run();
