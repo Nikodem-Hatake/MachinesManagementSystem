@@ -1,10 +1,10 @@
 ﻿<MudTable 
     Items="_aggregatedMachineDatas.AggregatedMachineDatasForDateTimes"
-    RowsPerPage="15"
+    RowsPerPage="GlobalConstants.MAX_NUMBER_OF_AGGREGATED_DATA_TO_GET_FROM_SINGLE_REQUEST"
     T="AggregatedMachineDataForDateTimeResponse"
 >
     <ToolBarContent>
-        <MudText Typo="Typo.h6">Latest raport for @_selectedMachine.MachineName</MudText>
+        <MudText Typo="Typo.h6">Raport for @_selectedMachine.MachineName</MudText>
     </ToolBarContent>
     <HeaderContent>
         <MudTh><MudTableSortLabel SortBy="new Func<AggregatedMachineDataForDateTimeResponse, object>(x => x.AggregationDateTime)">Aggregation date time</MudTableSortLabel></MudTh>
@@ -29,9 +29,9 @@
                                 .MachineValueTypeToCheckId)?.MachineDataValueTypeToCheckName) ?? 
                                 AggregatedMachineData.MachineValueTypeToCheckId.ToString())
                         </MudTd>
-                        <MudTd>@AggregatedMachineData.Min</MudTd>
-                        <MudTd>@AggregatedMachineData.Max</MudTd>
-                        <MudTd>@AggregatedMachineData.Avg</MudTd>
+                        <MudTd>@Math.Round(AggregatedMachineData.Min, 2)</MudTd>
+                        <MudTd>@Math.Round(AggregatedMachineData.Max, 2)</MudTd>
+                        <MudTd>@Math.Round(AggregatedMachineData.Avg, 2)</MudTd>
                     </RowTemplate>
                 </MudTable>
             </MudTd>

@@ -1,0 +1,42 @@
+﻿@page "/customRaports"
+
+<PageTitle>Custom raports</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <MudGrid class="mt-5" Spacing="5">
+            <MudItem xs="12">
+                <MudCard>
+                    <MudCardHeader>
+                        <MudGrid>
+                            <MudItem xs="12" lg="6">
+                                <CustomRaportForMachineFormComponent 
+                                    Machines="_machines"
+                                    OnValidSubmitEventCallback="OnValidFormSubmit"
+                                />
+                            </MudItem>
+                            <MudItem xs="12" lg="6" class="d-flex justify-center align-center">
+                                <ChartFilterMachineDataValueTypeSelectComponent
+                                    OnValueTypeSelected="OnValueTypeSelected"
+                                    @ref="_filterChartBySelectComponent"
+                                />
+                            </MudItem>
+                        </MudGrid>
+                    </MudCardHeader>
+
+                    <MudCardContent>
+                        <RaportForMachineChartComponent @ref="_chartComponent"/>
+                        <RaportForMachineTableComponent @ref="_tableComponent"/>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
+    </Authorized>
+
+    <NotAuthorized>
+        @if(_isFirstRender)
+        {
+            <RedirectToComponent Page="/login"/>
+        }
+    </NotAuthorized>
+</AuthorizeView>

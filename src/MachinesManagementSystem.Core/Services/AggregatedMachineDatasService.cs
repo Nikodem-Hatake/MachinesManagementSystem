@@ -1,4 +1,5 @@
-﻿using MachinesManagementSystem.Core.ServiceContracts;
+﻿using MachinesManagementSystem.Core.Helpers;
+using MachinesManagementSystem.Core.ServiceContracts;
 using MachinesManagementSystem.Domain.Entities;
 using MachinesManagementSystem.Domain.RepositoryContracts;
 using MachinesManagementSystem.Shared;
@@ -89,14 +90,20 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
     public async Task<AggregatedMachineDatasForMachineResponse?> GetAggregatedMachineDatasForMachine
         (AggregatedMachineDatasForMachineRequest request)
     {
-        var startDateTime = request.AggregationDateTime;
-        ClearDateTimeUnnecessaryValues(ref startDateTime, request.AggregationDuration);
-        if(!IsDateTimeCorrectForAggregation(ref startDateTime, request.AggregationDuration, request.HowMany))
+        if(!ValidationHelper.IsObjectValid(request))
         {
             return null;
         }
 
-        var machine = await machinesRepository.GetMachine(request.MachineId);
+        var startDateTime = request.AggregationDateTime.Value;
+        ClearDateTimeUnnecessaryValues(ref startDateTime, request.AggregationDuration.Value);
+        if(!IsDateTimeCorrectForAggregation(ref startDateTime, request.AggregationDuration.Value, 
+            request.HowMany.Value))
+        {
+            return null;
+        }
+
+        var machine = await machinesRepository.GetMachine(request.MachineId.Value);
         if(machine is null)
         {
             return null;
@@ -120,7 +127,7 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
     private async Task<AggregatedMachineDataForDateTimeResponse> GetAggregatedMachineDatasForMachineForEveryValueType
         (AggregatedMachineDatasForMachineRequest request, Machine machine, DateTime startDateTime, int iteration)
     {
-        startDateTime = GetNextDateTime(ref startDateTime, request.AggregationDuration, iteration);
+        startDateTime = GetNextDateTime(ref startDateTime, request.AggregationDuration.Value, iteration);
 
         var cacheKey = $"aggregated/{machine.Id}/{startDateTime.ToString(GlobalConstants
             .AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT)}/{request.AggregationDuration}";
@@ -138,8 +145,8 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
 
         foreach(var valueType in machine.MachineValueTypesToCheck)
         {
-            var aggregatedMachineData = await GetSingleAggregatedMachineData(request.MachineId,
-                request.AggregationDuration, valueType.Id, startDateTime);
+            var aggregatedMachineData = await GetSingleAggregatedMachineData(request.MachineId.Value,
+                request.AggregationDuration.Value, valueType.Id, startDateTime);
             if(aggregatedMachineData is not null)
             {
                 response.AggregatedMachineDatas.Add(aggregatedMachineData);

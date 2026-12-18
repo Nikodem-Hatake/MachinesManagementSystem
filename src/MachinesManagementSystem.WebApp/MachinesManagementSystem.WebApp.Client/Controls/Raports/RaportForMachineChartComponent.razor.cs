@@ -1,17 +1,13 @@
 using ApexCharts;
-using MachinesManagementSystem.Shared;
 using MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
 using MachinesManagementSystem.Shared.DTO.MachineDataValueTypeToCheck;
-using MachinesManagementSystem.Shared.DTO.Machines;
-using MachinesManagementSystem.Shared.Enums;
 using MachinesManagementSystem.WebApp.Client.ServiceContracts;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
-using System.Net;
 
 namespace MachinesManagementSystem.WebApp.Client.Controls.Raports;
 
-public partial class LatestRaportForMachineChartComponent(IWebAPIService webAPIService,
+public partial class RaportForMachineChartComponent(IWebAPIService webAPIService,
     ISnackbar snackbar, NavigationManager navigationManager)
 {
     private AggregatedMachineDatasForMachineResponse _aggregatedMachineDatas = new()
@@ -23,7 +19,18 @@ public partial class LatestRaportForMachineChartComponent(IWebAPIService webAPIS
     {
         Title = new()
         {
-            Text = "Latest raport"
+            Text = "Raport"
+        },
+        Xaxis = new()
+        {
+            DecimalsInFloat = 2
+        },
+        Yaxis = new()
+        {
+            new()
+            {
+                DecimalsInFloat = 2
+            }
         }
     };
     private List<AggregatedMachineDataForDateTimeResponse> _filteredAggregatedMachineDatas = [];
@@ -37,7 +44,7 @@ public partial class LatestRaportForMachineChartComponent(IWebAPIService webAPIS
             .Where(x => x.AggregatedMachineDatas.Any(x => x.MachineValueTypeToCheckId
                 == machineDataValueType.MachineDataValueTypeToCheckId))
             .ToList();
-        _chartOptions.Title.Text = $"Latest raport for {_machineName} {_machineDataValueToFilterBy
+        _chartOptions.Title.Text = $"Raport for {_machineName} {_machineDataValueToFilterBy
             .MachineDataValueTypeToCheckName}";
         await InvokeAsync(StateHasChanged);
         await _chart.UpdateSeriesAsync();
@@ -50,7 +57,7 @@ public partial class LatestRaportForMachineChartComponent(IWebAPIService webAPIS
         _aggregatedMachineDatas = aggregatedMachineDatas;
         _machineName = machineName;
         _filteredAggregatedMachineDatas = [];
-        _chartOptions.Title.Text = $"Latest raport for {_machineName}";
+        _chartOptions.Title.Text = $"Raport for {_machineName}";
         await InvokeAsync(StateHasChanged);
         await _chart.UpdateSeriesAsync();
         await _chart.UpdateOptionsAsync(false, true, false);

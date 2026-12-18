@@ -4,27 +4,36 @@
 
 <AuthorizeView>
     <Authorized>
-        <MudGrid class="align-center" Justify="Justify.Center" style="height: 100%">
+        <MudGrid class="mt-5" Spacing="5">
             <MudItem xs="12">
                 <MudCard>
-                    <MudCardHeader>Latest raport</MudCardHeader>
+                    <MudCardHeader>
+                        <MudText Typo="Typo.h6">Latest raport</MudText>
+                        <MudGrid>
+                            <MudItem xs="12" lg="6">
+                                <LatestRaportForMachineSelectComponent
+                                    Machines="_machines"
+                                    OnMachineValueChanged="OnMachineSelected"
+                                />
+                            </MudItem>
+                            <MudItem xs="12" lg="6" class="d-flex justify-center align-center">
+                                <ChartFilterMachineDataValueTypeSelectComponent
+                                    OnValueTypeSelected="OnFilterByMachineDataValueTypeSelected"
+                                    @ref="_filterChartBySelectComponent"
+                                />
+                            </MudItem>
+                        </MudGrid>
+                    </MudCardHeader>
 
                     <MudCardContent>
-                        <LatestRaportForMachineChartComponent @ref="_chartComponent"/>
-                        <LatestRaportForMachineTableComponent @ref="_tableComponent"/>
+                        <RaportForMachineChartComponent @ref="_chartComponent"/>
+                        <RaportForMachineTableComponent @ref="_tableComponent"/>
                     </MudCardContent>
-
-                    <MudCardActions>
-                        <LatestRaportForMachineSelectComponent
-                            Machines="_machines"
-                            OnFilterByMachineDataValueTypeChanged="OnFilterByMachineDataValueTypeSelected"
-                            OnMachineValueChanged="OnMachineSelected"
-                        />
-                    </MudCardActions>
                 </MudCard>
             </MudItem>
         </MudGrid>
     </Authorized>
+
     <NotAuthorized>
         @if(_isFirstRender)
         {

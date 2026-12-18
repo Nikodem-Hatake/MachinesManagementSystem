@@ -1,0 +1,6 @@
+﻿<MudSelect @bind-Value="_selectedValueTypeAccessor" Label="Filter chart by" T="MachineDataValueTypeToCheckResponse">
+    @foreach(var valueType in _selectedMachine.MachineValueTypesToCheck)
+    {
+        <MudSelectItem Value="valueType">@valueType.MachineDataValueTypeToCheckName</MudSelectItem>
+    }
+</MudSelect>

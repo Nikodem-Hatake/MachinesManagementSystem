@@ -3,7 +3,7 @@ using MachinesManagementSystem.Shared.DTO.Machines;
 
 namespace MachinesManagementSystem.WebApp.Client.Controls.Raports;
 
-public partial class LatestRaportForMachineTableComponent
+public partial class RaportForMachineTableComponent
 {
     private AggregatedMachineDatasForMachineResponse _aggregatedMachineDatas = new()
     {

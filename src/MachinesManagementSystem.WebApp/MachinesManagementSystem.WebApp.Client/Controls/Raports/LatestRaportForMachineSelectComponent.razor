@@ -4,12 +4,3 @@
         <MudSelectItem Value="machine">@machine.MachineName</MudSelectItem>
     }
 </MudSelect>
-<MudSelect @bind-Value="_selectedValueTypeAccessor" Label="Filter chart by" T="MachineDataValueTypeToCheckResponse">
-    @if(_selectedMachine is not null)
-    {
-        @foreach(var dataValueType in _selectedMachine.MachineValueTypesToCheck)
-        {
-            <MudSelectItem Value="dataValueType">@dataValueType.MachineDataValueTypeToCheckName</MudSelectItem>
-        }
-    }
-</MudSelect>

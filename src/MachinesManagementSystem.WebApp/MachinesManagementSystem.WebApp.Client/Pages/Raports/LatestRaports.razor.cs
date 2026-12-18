@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.JSInterop;
 using MudBlazor;
 using System.Net;
-using System.Reflection.PortableExecutable;
 
 namespace MachinesManagementSystem.WebApp.Client.Pages.Raports;
 
@@ -23,14 +22,15 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
         AggregatedMachineDatasForDateTimes = [],
         MachineId = Guid.Empty
     };
-    private LatestRaportForMachineChartComponent _chartComponent;
+    private SemaphoreSlim _aggregatedMachineDatasSemaphore = new(1, 1);
+    private RaportForMachineChartComponent _chartComponent;
+    private ChartFilterMachineDataValueTypeSelectComponent _filterChartBySelectComponent;
     private HubConnection _hubConnection;
     private bool _isFirstRender = false;
     private List<MachineResponse> _machines = [];
-    private const int MAX_LATEST_AGGREGATED_MACHINE_DATAS = 15;
     private MachineResponse _selectedMachine = new();
     private MachineDataValueTypeToCheckResponse _selectedValueType;
-    private LatestRaportForMachineTableComponent _tableComponent;
+    private RaportForMachineTableComponent _tableComponent;
 
     private async Task<string> GetJWTToken()
     {
@@ -84,24 +84,36 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
     private async Task OnFilterByMachineDataValueTypeSelected(MachineDataValueTypeToCheckResponse 
         machineDataValueType)
     {
+        await _aggregatedMachineDatasSemaphore.WaitAsync();
+
         _selectedValueType = machineDataValueType;
         await _chartComponent.FilterChartValues(_selectedValueType);
+
+        _aggregatedMachineDatasSemaphore.Release();
     }
 
     private async Task OnMachineSelected(MachineResponse machine)
     {
+        await _aggregatedMachineDatasSemaphore.WaitAsync();
+
         _selectedMachine = machine;
         try
         {
             var response = await webAPIService.SendAsync(HttpMethod.Get, $"/api/aggregatedMachineDatas/{
-                _selectedMachine.MachineId}/{DateTime.UtcNow.AddMinutes(MAX_LATEST_AGGREGATED_MACHINE_DATAS
+                _selectedMachine.MachineId}/{DateTime.UtcNow.AddMinutes(GlobalConstants
+                .MAX_NUMBER_OF_AGGREGATED_DATA_TO_GET_FROM_SINGLE_REQUEST
                 * -2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
-                AggregationDuration.twoMinutes}/{MAX_LATEST_AGGREGATED_MACHINE_DATAS}");
+                AggregationDuration.twoMinutes}/{GlobalConstants
+                .MAX_NUMBER_OF_AGGREGATED_DATA_TO_GET_FROM_SINGLE_REQUEST}");
             response.EnsureSuccessStatusCode();
             _aggregatedMachineDatas = await response.Content.ReadFromJsonAsync
                 <AggregatedMachineDatasForMachineResponse>();
+            _aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.RemoveAll
+                (x => x.AggregatedMachineDatas.Count == 0);
+
             await _chartComponent.UpdateChartValues(_aggregatedMachineDatas, machine.MachineName);
             await _tableComponent.UpdateTableValues(_aggregatedMachineDatas, machine);
+            await _filterChartBySelectComponent.SetSelectedMachine(machine);
         }
         catch(HttpRequestException e)
         {
@@ -122,6 +134,8 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
         {
             snackbar.Add($"Unexpected error has occured: {e.Message}", Severity.Error);
         }
+
+        _aggregatedMachineDatasSemaphore.Release();
     }
 
     private void SetHubConnectionMethods()
@@ -129,12 +143,14 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
         _hubConnection.On(nameof(ILatestAggregatedMachineDatasHubClient.OnNewLatestAggregatedMachineData), 
             async() =>
         {
+            await _aggregatedMachineDatasSemaphore.WaitAsync();
+
             if(_aggregatedMachineDatas.MachineId == Guid.Empty)
             {
                 return;
             }
             else if(_aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.Count 
-                == MAX_LATEST_AGGREGATED_MACHINE_DATAS)
+                == GlobalConstants.MAX_NUMBER_OF_AGGREGATED_DATA_TO_GET_FROM_SINGLE_REQUEST)
             {
                 _aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.RemoveAt(0);
             }
@@ -148,8 +164,13 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
                 response.EnsureSuccessStatusCode();
                 var aggregatedMachineData = await response.Content.ReadFromJsonAsync
                     <AggregatedMachineDatasForMachineResponse>();
-                _aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.Add
-                    (aggregatedMachineData.AggregatedMachineDatasForDateTimes.First());
+
+                if(aggregatedMachineData.AggregatedMachineDatasForDateTimes.Count > 0)
+                {
+                    _aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.Add
+                        (aggregatedMachineData.AggregatedMachineDatasForDateTimes.First());
+                }
+
                 await _chartComponent.UpdateChartValues(_aggregatedMachineDatas, _selectedMachine.MachineName);
                 if(_selectedValueType is not null)
                 {
@@ -176,6 +197,8 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
             {
                 snackbar.Add($"Unexpected error has occured: {e.Message}", Severity.Error);
             }
+
+            _aggregatedMachineDatasSemaphore.Release();
         });
     }
 }
