@@ -1,5 +1,7 @@
-﻿<MudPaper>
-    <MudButton OnClick="OnMachineAddButtonClicked" Color="MudBlazor.Color.Success">Add new machine</MudButton>
-    <MudButton OnClick="OnMachineDeleteButtonClicked" Color="MudBlazor.Color.Error">Delete selected machine</MudButton>
-    <MudButton OnClick="OnMachineEditButtonClicked" Color="MudBlazor.Color.Info">Edit selected machine</MudButton>
-</MudPaper>
+﻿<MudCard Outlined="true">
+    <MudCardActions>
+        <MudButton OnClick="OnMachineAddButtonClicked" Color="MudBlazor.Color.Success" Variant="Variant.Filled">Add new machine</MudButton>
+        <MudButton OnClick="OnMachineDeleteButtonClicked" Color="MudBlazor.Color.Error" Variant="Variant.Filled">Delete selected machine</MudButton>
+        <MudButton OnClick="OnMachineEditButtonClicked" Color="MudBlazor.Color.Info" Variant="Variant.Filled">Edit selected machine</MudButton>
+    </MudCardActions>
+</MudCard>

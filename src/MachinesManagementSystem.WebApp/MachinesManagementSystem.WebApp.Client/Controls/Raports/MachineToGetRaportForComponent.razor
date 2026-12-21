@@ -1,4 +1,4 @@
-﻿<MudCard>
+﻿<MudCard class="mb-3">
     @if(_machine is not null)
     {
         <MudCardHeader>
@@ -6,7 +6,7 @@
         </MudCardHeader>
 
         <MudCardContent>
-            <MudText>Connection status: @_machine.MachineConnectionStatus</MudText>
+            <MudText>Connection status: <MachineConnectionStatusTextComponent Machine="_machine"/></MudText>
         </MudCardContent>
     }
 </MudCard>

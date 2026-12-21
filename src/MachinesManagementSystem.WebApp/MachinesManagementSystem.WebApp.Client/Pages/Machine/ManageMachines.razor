@@ -6,13 +6,19 @@
     <Authorized>
         <MudGrid class="mt-5" Spacing="5">
             <MudItem xs="12" lg="5">
-                <MachineSelectComponent
-                    Machines="_machines"
-                    OnMachineValueChanged="OnMachineSelected"
-                    @ref="_machineSelectComponent"
-                />
+                <MudCard class="mb-3" Outlined="true">
+                    <MudCardContent>
+                        <MachineSelectComponent
+                            Machines="_machines"
+                            OnMachineValueChanged="OnMachineSelected"
+                            @ref="_machineSelectComponent"
+                        />
+                    </MudCardContent>
+                </MudCard>
                 <MachineManageButtonsComponent
                     OnMachineAddButtonClicked="OnMachineAddButtonClicked"
+                    OnMachineDeleteButtonClicked="OnMachineDeleteButtonClicked"
+                    OnMachineEditButtonClicked="OnMachineEditButtonClicked"
                 />
             </MudItem>
             <MudItem xs="12" lg="7">

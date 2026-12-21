@@ -6,7 +6,7 @@
         </MudCardHeader>
 
         <MudCardContent>
-            <MudText>Connection status: @_machine.MachineConnectionStatus</MudText>
+            <MudText>Connection status: <MachineConnectionStatusTextComponent Machine="_machine"/></MudText>
             <MudText>Ip address: @_machine.MachineIpAddress</MudText>
             <MudList ReadOnly="true" T="MachineDataValueTypeToCheckResponse">
                 <MudListSubheader>Data value types to check</MudListSubheader>

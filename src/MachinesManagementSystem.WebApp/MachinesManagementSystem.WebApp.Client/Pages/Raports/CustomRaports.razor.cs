@@ -265,7 +265,7 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
                     _semaphore.Release();
                     return;
                 }
-                else if(_selectedMachine == machineToUpdate)
+                else if(_selectedMachine.MachineId == machineToUpdate.MachineId)
                 {
                     _selectedMachine = machine;
                     await _chartComponent.UpdateChartTitle(_selectedMachine.MachineName);
@@ -274,8 +274,11 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
                     await _tableComponent.UpdateTableTitle(_selectedMachine);
                     await _filterChartBySelectComponent.SetSelectedMachine(_selectedMachine);
                 }
-
-                _machines[_machines.IndexOf(machineToUpdate)] = machine;
+                else
+                {
+                    _machines[_machines.IndexOf(machineToUpdate)] = machine;
+                    await _customRaportForMachineFormComponent.SetMachineName(machine);
+                }
 
                 _semaphore.Release();
             });

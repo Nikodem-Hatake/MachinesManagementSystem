@@ -334,7 +334,7 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
                     _semaphore.Release();
                     return;
                 }
-                else if(_selectedMachine == machineToUpdate)
+                else if(_selectedMachine.MachineId == machineToUpdate.MachineId)
                 {
                     _selectedMachine = machine;
                     await _chartComponent.UpdateChartTitle(_selectedMachine.MachineName);
@@ -342,8 +342,11 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
                     await _machineToGetRaportForComponent.SetMachine(_selectedMachine);
                     await _tableComponent.UpdateTableTitle(_selectedMachine);
                 }
-
-                _machines[_machines.IndexOf(machineToUpdate)] = machine;
+                else
+                {
+                    _machines[_machines.IndexOf(machineToUpdate)] = machine;
+                    await _machineSelectComponent.SetMachineName(machine);
+                }
 
                 _semaphore.Release();
             });

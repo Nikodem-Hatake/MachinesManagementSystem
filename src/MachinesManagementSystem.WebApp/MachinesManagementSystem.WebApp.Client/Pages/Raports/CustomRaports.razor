@@ -16,15 +16,15 @@
                                     @ref="_customRaportForMachineFormComponent"
                                 />
                             </MudItem>
-                            <MudItem xs="12" lg="6" class="d-flex justify-center align-center">
+                            <MudItem xs="12" lg="6" class="d-flex flex-column justify-center align-center">
+                                <MachineToGetRaportForComponent
+                                    @ref="_machineToGetRaportForComponent"
+                                    style="width: 100%;"
+                                />
                                 <ChartFilterMachineDataValueTypeSelectComponent
                                     OnValueTypeSelected="OnValueTypeSelected"
                                     @ref="_filterChartBySelectComponent"
-                                />
-                            </MudItem>
-                            <MudItem xs="12">
-                                <MachineToGetRaportForComponent
-                                    @ref="_machineToGetRaportForComponent"
+                                    style="width: 100%;"
                                 />
                             </MudItem>
                         </MudGrid>

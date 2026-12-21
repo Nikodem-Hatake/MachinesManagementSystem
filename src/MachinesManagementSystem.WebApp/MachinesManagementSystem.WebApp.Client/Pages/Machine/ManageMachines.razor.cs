@@ -87,7 +87,11 @@ public partial class ManageMachines(NavigationManager navigationManager, ISnackb
         await _semaphore.WaitAsync();
 
         var dialog = await dialogService.ShowAsync<AddMachineDialogComponent>();
-        await dialog.Result;
+        var result = await dialog.Result;
+        if(!result.Canceled)
+        {
+            snackbar.Add("Successfully added new machine", Severity.Success);   
+        }
 
         _semaphore.Release();
     }
@@ -102,6 +106,17 @@ public partial class ManageMachines(NavigationManager navigationManager, ISnackb
             return;
         }
 
+        var dialog = await dialogService.ShowAsync<DeleteMachineDialogComponent>(
+            new DialogParameters<DeleteMachineDialogComponent>()
+            {
+                { x => x.MachineToDelete, _selectedMachine }
+            });
+        var result = await dialog.Result;
+        if(!result.Canceled)
+        {
+            snackbar.Add("Successfully deleted machine", Severity.Success);
+        }
+
         _semaphore.Release();
     }
 
@@ -113,6 +128,17 @@ public partial class ManageMachines(NavigationManager navigationManager, ISnackb
         {
             _semaphore.Release();
             return;
+        }
+
+        var dialog = await dialogService.ShowAsync<EditMachineDialogComponent>(
+            new DialogParameters<EditMachineDialogComponent>()
+            {
+                { x => x.MachineToUpdate, _selectedMachine }
+            });
+        var result = await dialog.Result;
+        if(!result.Canceled)
+        {
+            snackbar.Add("Successfully edited machine", Severity.Success);
         }
 
         _semaphore.Release();
@@ -229,15 +255,17 @@ public partial class ManageMachines(NavigationManager navigationManager, ISnackb
                     _semaphore.Release();
                     return;
                 }
-                else if(machineToUpdate == _selectedMachine)
+                else if(_selectedMachine.MachineId == machine.MachineId)
                 {
                     _selectedMachine = machine;
                     await _machineInformationsComponent.SetMachine(_selectedMachine);
                     await _machineSelectComponent.SetMachineName(_selectedMachine);
                 }
-
-                _machines[_machines.IndexOf(machineToUpdate)] = machine;
-                await InvokeAsync(StateHasChanged);
+                else
+                {
+                    _machines[_machines.IndexOf(machineToUpdate)] = machine;
+                    await _machineSelectComponent.SetMachineName(_selectedMachine);
+                }
 
                 _semaphore.Release();
             });
