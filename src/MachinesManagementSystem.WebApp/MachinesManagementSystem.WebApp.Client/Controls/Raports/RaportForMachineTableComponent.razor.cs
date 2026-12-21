@@ -15,6 +15,12 @@ public partial class RaportForMachineTableComponent
         MachineValueTypesToCheck = []
     };
 
+    public async Task UpdateTableTitle(MachineResponse machine)
+    {
+        _selectedMachine = machine;
+        await InvokeAsync(StateHasChanged);
+    }
+
     public async Task UpdateTableValues(AggregatedMachineDatasForMachineResponse aggregatedMachineDatas,
         MachineResponse machine)
     {

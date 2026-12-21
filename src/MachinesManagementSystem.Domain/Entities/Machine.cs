@@ -35,7 +35,9 @@ public class Machine
     {
         return new()
         {
+            MachineConnectionStatus = ConnectionStatus,
             MachineId = Id,
+            MachineIpAddress = IpAddress,
             MachineName = Name,
             MachineValueTypesToCheck = MachineValueTypesToCheck.Select(x => x.ToResponse()).ToList()
         };

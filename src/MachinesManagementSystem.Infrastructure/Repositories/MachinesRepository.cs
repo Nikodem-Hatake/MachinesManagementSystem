@@ -20,6 +20,20 @@ public class MachinesRepository(IDbContextFactory<ApplicationDbContext> dbContex
         return true;
     }
 
+    public async Task<bool> DeleteMachine(Guid machineId)
+    {
+        using var dbContext = await dbContextFactory.CreateDbContextAsync();
+        var machineToDelete = await dbContext.Machines.FirstOrDefaultAsync(x => x.Id == machineId);
+        if(machineToDelete is null)
+        {
+            return false;
+        }
+
+        dbContext.Machines.Remove(machineToDelete);
+        await dbContext.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<Machine?> GetMachine(Guid machineId)
     {
         using var dbContext = await dbContextFactory.CreateDbContextAsync();
@@ -47,20 +61,22 @@ public class MachinesRepository(IDbContextFactory<ApplicationDbContext> dbContex
             .ToListAsync();
     }
 
-    public async Task<bool> UpdateMachine(Machine machine)
+    public async Task<Machine?> UpdateMachine(Machine machine)
     {
         using var dbContext = await dbContextFactory.CreateDbContextAsync();
-        var machineToUpdate = await dbContext.Machines.FirstOrDefaultAsync(x => x.Id == machine.Id);
+        var machineToUpdate = await dbContext.Machines
+            .Include(x => x.MachineValueTypesToCheck)
+            .FirstOrDefaultAsync(x => x.Id == machine.Id);
         if(machineToUpdate is null)
         {
-            return false;
+            return null;
         }
 
         machineToUpdate.IpAddress = machine.IpAddress;
         machineToUpdate.Name = machine.Name;
         dbContext.Machines.Update(machineToUpdate);
         await dbContext.SaveChangesAsync();
-        return true;
+        return machineToUpdate;
     }
 
     public async Task<bool> UpdateMachineConnectionStatus(Guid machineId, ConnectionStatus connectionStatus)

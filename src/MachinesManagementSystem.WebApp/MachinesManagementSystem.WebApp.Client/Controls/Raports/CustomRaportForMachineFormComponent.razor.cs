@@ -22,12 +22,29 @@ public partial class CustomRaportForMachineFormComponent
     [Parameter]
     public EventCallback<AggregatedMachineDatasForMachineRequest> OnValidSubmitEventCallback { get; set; }
     private AggregatedMachineDatasForMachineRequest _request = new();
+    private SemaphoreSlim _semaphore = new(1, 1);
     private TimeSpan? _startTime = TimeSpan.Zero;
 
     private async Task OnValidSubmit(EditContext editContext)
     {
+        await _semaphore.WaitAsync();
+
         _request.AggregationDateTime += _startTime;
         await OnValidSubmitEventCallback.InvokeAsync(_request);
         _request.AggregationDateTime = _request.AggregationDateTime.Value.Date;
+
+        _semaphore.Release();
+    }
+
+    public async Task SetMachineName(MachineResponse machine)
+    {
+        var machineToUpdateName = Machines.FirstOrDefault(x => x.MachineId == machine.MachineId);
+        if(machineToUpdateName is null)
+        {
+            return;
+        }
+
+        machineToUpdateName.MachineName = machine.MachineName;
+        await InvokeAsync(StateHasChanged);
     }
 }

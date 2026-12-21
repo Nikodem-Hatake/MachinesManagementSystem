@@ -7,7 +7,8 @@ using System.Security.Claims;
 
 namespace MachinesManagementSystem.WebApp.Client.Services;
 
-public class CustomAuthenticationStateProvider(IJSRuntime JSRuntime, IWebAPIService webAPIService) : AuthenticationStateProvider
+public class CustomAuthenticationStateProvider(IJSRuntime JSRuntime,
+    IConfiguration configuration) : AuthenticationStateProvider
 {
     public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
@@ -39,14 +40,17 @@ public class CustomAuthenticationStateProvider(IJSRuntime JSRuntime, IWebAPIServ
 
     public async Task Logout()
     {
+        using var client = new HttpClient();
         try
         {
-            await webAPIService.SendAsync(HttpMethod.Post, "/api/accounts/logout");
+            await client.SendAsync(new(HttpMethod.Post, $"{configuration
+                .GetConnectionString("WebAPI")}/api/accounts/logout"));
         }
         catch(Exception)
         {
 
         }
+
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "JWTToken");
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "JWTTokenExpirationDate");
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "JWTRefreshToken");

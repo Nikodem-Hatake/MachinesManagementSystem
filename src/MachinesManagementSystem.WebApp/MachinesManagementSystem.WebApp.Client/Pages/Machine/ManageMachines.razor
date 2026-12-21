@@ -1,0 +1,32 @@
+﻿@page "/manageMachines"
+
+<PageTitle>Manage machine</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <MudGrid class="mt-5" Spacing="5">
+            <MudItem xs="12" lg="5">
+                <MachineSelectComponent
+                    Machines="_machines"
+                    OnMachineValueChanged="OnMachineSelected"
+                    @ref="_machineSelectComponent"
+                />
+                <MachineManageButtonsComponent
+                    OnMachineAddButtonClicked="OnMachineAddButtonClicked"
+                />
+            </MudItem>
+            <MudItem xs="12" lg="7">
+                <MachineInformationsComponent
+                    @ref="_machineInformationsComponent"
+                />
+            </MudItem>
+        </MudGrid>
+    </Authorized>
+
+    <NotAuthorized>
+        @if(_isFirstRender)
+        {
+            <RedirectToComponent Page="/login"/>
+        }
+    </NotAuthorized>
+</AuthorizeView>

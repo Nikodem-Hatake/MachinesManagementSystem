@@ -1,7 +1,8 @@
 ﻿public enum MachineChangeType
 {
     connectNewMachine = 0,
-    updateMachine = 1,
-    addMachineValueTypeToCheck = 2,
-    removeMachineValueTypeToCheck = 3
+    deleteMachine = 1,
+    updateMachine = 2,
+    addMachineValueTypeToCheck = 3,
+    removeMachineValueTypeToCheck = 4
 }

@@ -51,6 +51,14 @@ public partial class RaportForMachineChartComponent(IWebAPIService webAPIService
         await _chart.UpdateOptionsAsync(false, true, false);
     }
 
+    public async Task UpdateChartTitle(string machineName)
+    {
+        _machineName = machineName;
+        _chartOptions.Title.Text = $"Raport for {_machineName} {_machineDataValueToFilterBy
+            .MachineDataValueTypeToCheckName}";
+        await _chart.UpdateOptionsAsync(false, true, false);
+    }
+
     public async Task UpdateChartValues(AggregatedMachineDatasForMachineResponse aggregatedMachineDatas,
         string machineName)
     {

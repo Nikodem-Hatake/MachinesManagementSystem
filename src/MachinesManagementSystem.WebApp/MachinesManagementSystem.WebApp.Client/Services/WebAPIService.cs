@@ -1,18 +1,14 @@
 ﻿using MachinesManagementSystem.Shared.DTO.Accounts;
 using MachinesManagementSystem.WebApp.Client.ServiceContracts;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
-using MudBlazor;
-using System.Text.Json;
+using System.Net;
 
 namespace MachinesManagementSystem.WebApp.Client.Services;
 
-public class WebAPIService(IJSRuntime JSRuntime, IConfiguration configuration) : IWebAPIService
+public class WebAPIService(IJSRuntime JSRuntime, IConfiguration configuration,
+    AuthenticationStateProvider authenticationStateProvider) : IWebAPIService
 {
-    private JsonSerializerOptions _jsonSerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
-
     public async Task GetNewJWTToken()
     {
         var JWTTokenRequest = new JWTTokenRequest()
@@ -29,10 +25,13 @@ public class WebAPIService(IJSRuntime JSRuntime, IConfiguration configuration) :
         using var client = new HttpClient();
         var response = await client.PostAsJsonAsync($"{configuration.GetConnectionString
             ("WebAPI")}/api/accounts/GenerateJWTToken", JWTTokenRequest);
+        if(response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            await ((CustomAuthenticationStateProvider)authenticationStateProvider).Logout();
+        }
         response.EnsureSuccessStatusCode();
 
-        var authenticationResponse = JsonSerializer.Deserialize<AuthenticationResponse>
-            (await response.Content.ReadAsStringAsync(), _jsonSerializerOptions);
+        var authenticationResponse = await response.Content.ReadFromJsonAsync<AuthenticationResponse>();
         await JSRuntime.InvokeVoidAsync("localStorage.setItem", "JWTToken", authenticationResponse.JWTToken);
         await JSRuntime.InvokeVoidAsync("localStorage.setItem", "JWTTokenExpirationDate",
             authenticationResponse.JWTTokenExpirationDate.ToString());

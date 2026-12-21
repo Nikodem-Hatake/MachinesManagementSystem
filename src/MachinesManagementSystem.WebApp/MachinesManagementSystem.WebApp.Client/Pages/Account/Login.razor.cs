@@ -10,6 +10,7 @@ public partial class Login
         {
             return;
         }
+
         _isFirstRender = true;
         StateHasChanged();
     }

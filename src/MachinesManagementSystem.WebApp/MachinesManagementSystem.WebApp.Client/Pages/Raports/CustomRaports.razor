@@ -13,12 +13,18 @@
                                 <CustomRaportForMachineFormComponent 
                                     Machines="_machines"
                                     OnValidSubmitEventCallback="OnValidFormSubmit"
+                                    @ref="_customRaportForMachineFormComponent"
                                 />
                             </MudItem>
                             <MudItem xs="12" lg="6" class="d-flex justify-center align-center">
                                 <ChartFilterMachineDataValueTypeSelectComponent
                                     OnValueTypeSelected="OnValueTypeSelected"
                                     @ref="_filterChartBySelectComponent"
+                                />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MachineToGetRaportForComponent
+                                    @ref="_machineToGetRaportForComponent"
                                 />
                             </MudItem>
                         </MudGrid>

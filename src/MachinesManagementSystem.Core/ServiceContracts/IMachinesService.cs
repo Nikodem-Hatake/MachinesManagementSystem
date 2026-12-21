@@ -6,8 +6,9 @@ namespace MachinesManagementSystem.Core.ServiceContracts;
 public interface IMachinesService
 {
     Task<Machine?> AddMachine(MachineAddRequest machineAddRequest);
+    Task<bool> DeleteMachine(MachineDeleteRequest machineDeleteRequest);
     Task<List<MachineResponse>> GetMachinesForUser();
     Task<List<MachineForServiceResponse>> GetMachinesForService();
-    Task<bool> UpdateMachine(MachineUpdateRequest machineUpdateRequest);
+    Task<MachineResponse?> UpdateMachine(MachineUpdateRequest machineUpdateRequest);
     Task<bool> UpdateMachineConnectionStatus(MachineConnectionUpdateRequest machineConnectionUpdateRequest);
 }

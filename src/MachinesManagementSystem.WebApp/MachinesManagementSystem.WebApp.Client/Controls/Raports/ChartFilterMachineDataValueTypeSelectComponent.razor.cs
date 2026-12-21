@@ -36,6 +36,12 @@ public partial class ChartFilterMachineDataValueTypeSelectComponent
         }
     }
 
+    public async Task AddMachineDataValueType(MachineResponse machine)
+    {
+        _selectedMachine = machine;
+        await InvokeAsync(StateHasChanged);
+    }
+
     public async Task SetSelectedMachine(MachineResponse machine)
     {
         _selectedMachine = machine;

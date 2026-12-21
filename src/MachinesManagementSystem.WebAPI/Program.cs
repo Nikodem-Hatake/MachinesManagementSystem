@@ -153,5 +153,6 @@ if(app.Environment.IsDevelopment())
 }
 app.MapControllers();
 app.MapHub<LatestAggregatedMachineDatasHub>("/hubs/latestAggregatedMachineDatas");
+app.MapHub<MachinesManagementHub>("/hubs/machinesManagement");
 
 app.Run();

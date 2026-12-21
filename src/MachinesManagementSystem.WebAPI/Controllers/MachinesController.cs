@@ -1,8 +1,11 @@
-﻿using MachinesManagementSystem.Core.ServiceContracts;
+﻿using MachinesManagementSystem.Core.Hubs;
+using MachinesManagementSystem.Core.ServiceContracts;
 using MachinesManagementSystem.Shared.DTO.Machines;
+using MachinesManagementSystem.Shared.HubClients;
 using MachinesManagementSystem.WebAPI.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using System.Text.Json;
 
 namespace MachinesManagementSystem.WebAPI.Controllers;
@@ -10,8 +13,27 @@ namespace MachinesManagementSystem.WebAPI.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 public class MachinesController(IMachinesService machinesService, IQueueMachineChangesSender 
-    queueMachineChangesSender) : ControllerBase
+    queueMachineChangesSender, IHubContext<MachinesManagementHub, IMachinesManagementHubClient> 
+    machinesManagementHub) : ControllerBase
 {
+    [Authorize]
+    [HttpDelete]
+    public async Task<IActionResult> DeleteMachine(MachineDeleteRequest machineDeleteRequest)
+    {
+        if(!await machinesService.DeleteMachine(machineDeleteRequest))
+        {
+            return BadRequest();
+        }
+
+        await queueMachineChangesSender.SendMachineChanges(new()
+        {
+            MachineChangeType = MachineChangeType.deleteMachine,
+            ObjectJSON = JsonSerializer.Serialize(machineDeleteRequest)
+        });
+        await machinesManagementHub.Clients.All.OnMachineDeleted(machineDeleteRequest);
+        return Ok();
+    }
+
     [ServiceFilter<APIKeyAuthorizationFilter>]
     [HttpGet("forService")]
     public async Task<ActionResult<List<MachineForServiceResponse>>> GetMachinesForService()
@@ -41,6 +63,7 @@ public class MachinesController(IMachinesService machinesService, IQueueMachineC
             MachineChangeType = MachineChangeType.connectNewMachine,
             ObjectJSON = JsonSerializer.Serialize(machine.ToForServiceResponse())
         });
+        await machinesManagementHub.Clients.All.OnMachineAdded(machine.ToResponse());
         return Ok();
     }
 
@@ -48,7 +71,8 @@ public class MachinesController(IMachinesService machinesService, IQueueMachineC
     [HttpPut]
     public async Task<IActionResult> PutMachineUpdate(MachineUpdateRequest machineUpdateRequest)
     {
-        if(!await machinesService.UpdateMachine(machineUpdateRequest))
+        var machine = await machinesService.UpdateMachine(machineUpdateRequest);
+        if(machine is null)
         {
             return BadRequest();
         }
@@ -58,6 +82,7 @@ public class MachinesController(IMachinesService machinesService, IQueueMachineC
             MachineChangeType = MachineChangeType.updateMachine,
             ObjectJSON = JsonSerializer.Serialize(machineUpdateRequest)
         });
+        await machinesManagementHub.Clients.All.OnMachineUpdated(machine);
         return Ok();
     }
 
@@ -70,6 +95,7 @@ public class MachinesController(IMachinesService machinesService, IQueueMachineC
         {
             return BadRequest();
         }
+        await machinesManagementHub.Clients.All.OnMachineConnectionUpdated(machineConnectionUpdateRequest);
         return Ok();
     }
 }

@@ -10,6 +10,7 @@ public partial class Register
         {
             return;
         }
+
         _isFirstRender = true;
         StateHasChanged();
     }

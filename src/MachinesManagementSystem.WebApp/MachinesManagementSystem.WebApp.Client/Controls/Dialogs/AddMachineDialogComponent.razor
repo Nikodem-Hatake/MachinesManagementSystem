@@ -1,0 +1,31 @@
+﻿<EditForm
+    Model="_machineAddRequest"
+    OnValidSubmit="OnValidSubmit"
+>
+    <DataAnnotationsValidator/>
+    <MudDialog>
+        <TitleContent>
+            <MudText Typo="Typo.h6">Add new machine</MudText>
+        </TitleContent>
+
+        <DialogContent>
+            <MudTextField
+                @bind-Value="_machineAddRequest.MachineName"
+                For="() => _machineAddRequest.MachineName"
+                Label="Machine name"
+                T="string"
+            />
+            <MudTextField
+                @bind-Value="_machineAddRequest.IpAddress"
+                For="() => _machineAddRequest.IpAddress"
+                Label="Ip address"
+                T="string"
+            />
+        </DialogContent>
+
+        <DialogActions>
+            <MudButton Color="MudBlazor.Color.Error" OnClick="Cancel">Cancel</MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled">Add</MudButton>
+        </DialogActions>
+    </MudDialog>
+</EditForm>

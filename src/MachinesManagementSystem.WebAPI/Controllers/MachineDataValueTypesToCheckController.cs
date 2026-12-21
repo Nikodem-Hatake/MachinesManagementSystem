@@ -1,8 +1,11 @@
-﻿using MachinesManagementSystem.Core.ServiceContracts;
+﻿using MachinesManagementSystem.Core.Hubs;
+using MachinesManagementSystem.Core.ServiceContracts;
 using MachinesManagementSystem.Shared.DTO.MachineDataValueTypeToCheck;
+using MachinesManagementSystem.Shared.HubClients;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using System.Text.Json;
 
 namespace MachinesManagementSystem.WebAPI.Controllers;
@@ -10,7 +13,8 @@ namespace MachinesManagementSystem.WebAPI.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 public class MachineDataValueTypesToCheckController(IMachineDataValueTypesToCheckService 
-    machineDataValueTypesToCheckService, IQueueMachineChangesSender queueMachineChangesSender) : ControllerBase
+    machineDataValueTypesToCheckService, IQueueMachineChangesSender queueMachineChangesSender,
+    IHubContext<MachinesManagementHub, IMachinesManagementHubClient> machinesManagementHub) : ControllerBase
 {
     [Authorize]
     [HttpDelete]
@@ -28,6 +32,8 @@ public class MachineDataValueTypesToCheckController(IMachineDataValueTypesToChec
             MachineChangeType = MachineChangeType.removeMachineValueTypeToCheck,
             ObjectJSON = JsonSerializer.Serialize(machineDataValueTypeToCheckRemoveRequest)
         });
+        await machinesManagementHub.Clients.All.OnMachineDataValueTypeToCheckDeleted
+            (machineDataValueTypeToCheckRemoveRequest);
         return Ok();
     }
 
@@ -46,8 +52,9 @@ public class MachineDataValueTypesToCheckController(IMachineDataValueTypesToChec
         await queueMachineChangesSender.SendMachineChanges(new()
         {
             MachineChangeType = MachineChangeType.addMachineValueTypeToCheck,
-            ObjectJSON = JsonSerializer.Serialize(result)
+            ObjectJSON = JsonSerializer.Serialize(result.ToForServiceResponse())
         });
+        await machinesManagementHub.Clients.All.OnMachineDataValueTypeToCheckAdded(result.ToResponse());
         return Ok();
     }
 }

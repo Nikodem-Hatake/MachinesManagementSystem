@@ -31,6 +31,11 @@ public class MachinesService(IMachinesRepository machinesRepository) : IMachines
         return machine;
     }
 
+    public async Task<bool> DeleteMachine(MachineDeleteRequest machineDeleteRequest)
+    {
+        return await machinesRepository.DeleteMachine(machineDeleteRequest.MachineId);
+    }
+
     public async Task<List<MachineForServiceResponse>> GetMachinesForService()
     {
         var machines = await machinesRepository.GetMachinesForService();
@@ -43,7 +48,7 @@ public class MachinesService(IMachinesRepository machinesRepository) : IMachines
         return machines.Select(x => x.ToResponse()).ToList();
     }
 
-    public async Task<bool> UpdateMachine(MachineUpdateRequest machineUpdateRequest)
+    public async Task<MachineResponse?> UpdateMachine(MachineUpdateRequest machineUpdateRequest)
     {
         var machine = new Machine()
         {
@@ -55,10 +60,15 @@ public class MachinesService(IMachinesRepository machinesRepository) : IMachines
         };
         if(!ValidationHelper.IsObjectValid(machine))
         {
-            return false;
+            return null;
         }
 
-        return await machinesRepository.UpdateMachine(machine);
+        var machineUpdated = await machinesRepository.UpdateMachine(machine);
+        if(machineUpdated is null)
+        {
+            return null;
+        }
+        return machineUpdated.ToResponse();
     }
 
     public async Task<bool> UpdateMachineConnectionStatus

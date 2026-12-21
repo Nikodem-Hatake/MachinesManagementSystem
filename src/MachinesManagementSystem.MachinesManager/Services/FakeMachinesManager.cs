@@ -63,6 +63,17 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
         return true;
     }
 
+    private bool DeleteMachine(MachineDeleteRequest machineDeleteRequest)
+    {
+        var machineToDelete = _machines.FirstOrDefault(x => x.MachineId == machineDeleteRequest.MachineId);
+        if(machineToDelete is null)
+        {
+            return false;
+        }
+
+        return _machines.Remove(machineToDelete);
+    }
+
     private void DisconnectMachine(MachineForServiceResponse machine)
     {
         _machines.Remove(machine);
@@ -110,6 +121,11 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
                 case MachineChangeType.connectNewMachine:
                 {
                     return ConnectToNewMachine(JsonSerializer.Deserialize<MachineForServiceResponse>
+                        (machineChangesDTO.ObjectJSON, _jsonSerializerOptions));
+                }
+                case MachineChangeType.deleteMachine:
+                {
+                    return DeleteMachine(JsonSerializer.Deserialize<MachineDeleteRequest>
                         (machineChangesDTO.ObjectJSON, _jsonSerializerOptions));
                 }
                 case MachineChangeType.removeMachineValueTypeToCheck:

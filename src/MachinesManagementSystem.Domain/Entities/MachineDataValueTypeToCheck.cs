@@ -32,6 +32,7 @@ public class MachineDataValueTypeToCheck
         {
             MachineDataValueTypeToCheckId = Id,
             MachineDataValueTypeToCheckName = Name,
+            MachineDataValueTypeToCheckMachineId = MachineId,
             MachineDataValueTypeToCheckMaxValue = MaxValue,
             MachineDataValueTypeToCheckMinValue = MinValue
         };

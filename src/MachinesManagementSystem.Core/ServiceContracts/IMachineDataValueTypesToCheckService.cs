@@ -1,10 +1,11 @@
-﻿using MachinesManagementSystem.Shared.DTO.MachineDataValueTypeToCheck;
+﻿using MachinesManagementSystem.Domain.Entities;
+using MachinesManagementSystem.Shared.DTO.MachineDataValueTypeToCheck;
 
 namespace MachinesManagementSystem.Core.ServiceContracts;
 
 public interface IMachineDataValueTypesToCheckService
 {
-    Task<MachineDataValueTypeToCheckForServiceResponse?> AddMachineDataValueTypeToCheck
+    Task<MachineDataValueTypeToCheck?> AddMachineDataValueTypeToCheck
         (MachineDataValueTypeToCheckAddRequest machineDataValueTypeToCheckAddRequest);
     Task<bool> RemoveMachineDataValueTypeToCheck(MachineDataValueTypeToCheckRemoveRequest
         machineDataValueTypeToCheckRemoveRequest);

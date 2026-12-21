@@ -1,0 +1,12 @@
+﻿<MudCard>
+    @if(_machine is not null)
+    {
+        <MudCardHeader>
+            <MudText Typo="Typo.h6">@_machine.MachineName</MudText>
+        </MudCardHeader>
+
+        <MudCardContent>
+            <MudText>Connection status: @_machine.MachineConnectionStatus</MudText>
+        </MudCardContent>
+    }
+</MudCard>

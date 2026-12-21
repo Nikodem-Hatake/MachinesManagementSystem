@@ -8,7 +8,7 @@ namespace MachinesManagementSystem.Core.Services;
 public class MachineDataValueTypesToCheckService(IMachineDataValueTypesToCheckRepository
     machineDataValueTypesToCheckRepository) : IMachineDataValueTypesToCheckService
 {
-    public async Task<MachineDataValueTypeToCheckForServiceResponse?> AddMachineDataValueTypeToCheck
+    public async Task<MachineDataValueTypeToCheck?> AddMachineDataValueTypeToCheck
         (MachineDataValueTypeToCheckAddRequest machineDataValueTypeToCheckAddRequest)
     {
         if(machineDataValueTypeToCheckAddRequest.MaxValue < machineDataValueTypeToCheckAddRequest.MinValue)
@@ -29,7 +29,7 @@ public class MachineDataValueTypesToCheckService(IMachineDataValueTypesToCheckRe
         {
             return null;
         }
-        return machineDataValueTypeToCheck.ToForServiceResponse();
+        return machineDataValueTypeToCheck;
     }
 
     public async Task<bool> RemoveMachineDataValueTypeToCheck
