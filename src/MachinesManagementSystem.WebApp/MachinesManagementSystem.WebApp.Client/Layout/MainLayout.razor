@@ -3,12 +3,15 @@
 <MudDialogProvider/>
 <MudSnackbarProvider/>
 <MudPopoverProvider/>
-<MudThemeProvider/>
+<MudThemeProvider IsDarkMode="_isDarkMode"/>
 
 <MudLayout style="height: 100vh">
-    <AppBarLayout/>
+    <AppBarLayout
+        IsDarkMode="_isDarkMode"
+        OnThemeModeChanged="OnThemeModeChanged"
+    />
 
-    <MudMainContent style="height: 100%">
+    <MudMainContent style="height: 100%" @rendermode="new InteractiveWebAssemblyRenderMode(false)">
         <MudContainer MaxWidth="MaxWidth.ExtraLarge" style="height: 100%">
             @Body
         </MudContainer>

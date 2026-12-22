@@ -1,14 +1,11 @@
 using ApexCharts;
 using MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
 using MachinesManagementSystem.Shared.DTO.MachineDataValueTypeToCheck;
-using MachinesManagementSystem.WebApp.Client.ServiceContracts;
-using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
 namespace MachinesManagementSystem.WebApp.Client.Controls.Raports;
 
-public partial class RaportForMachineChartComponent(IWebAPIService webAPIService,
-    ISnackbar snackbar, NavigationManager navigationManager)
+public partial class RaportForMachineChartComponent
 {
     private AggregatedMachineDatasForMachineResponse _aggregatedMachineDatas = new()
     {
@@ -17,19 +14,54 @@ public partial class RaportForMachineChartComponent(IWebAPIService webAPIService
     private ApexChart<AggregatedMachineDataForDateTimeResponse> _chart;
     private ApexChartOptions<AggregatedMachineDataForDateTimeResponse> _chartOptions = new()
     {
+        Chart = new()
+        {
+            Toolbar = new()
+            {
+                Tools = new()
+                {
+                    Download = false
+                }
+            }
+        },
+        Legend = new()
+        {
+            Labels = new()
+            {
+                Colors = new(Colors.DeepPurple.Lighten1)
+            }
+        },
         Title = new()
         {
+            Style = new()
+            {
+                Color = Colors.DeepPurple.Lighten1
+            },
             Text = "Raport"
         },
         Xaxis = new()
         {
-            DecimalsInFloat = 2
+            DecimalsInFloat = 2,
+            Labels = new()
+            {
+                Style = new()
+                {
+                    Colors = new(Colors.DeepPurple.Lighten1)
+                }
+            },
         },
         Yaxis = new()
         {
             new()
             {
-                DecimalsInFloat = 2
+                DecimalsInFloat = 2,
+                Labels = new()
+                {
+                    Style = new()
+                    {
+                        Colors = new(Colors.DeepPurple.Lighten1)
+                    }
+                }
             }
         }
     };

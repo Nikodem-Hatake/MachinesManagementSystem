@@ -1,4 +1,5 @@
 ﻿<MudTable 
+    Breakpoint="Breakpoint.None"
     Items="_aggregatedMachineDatas.AggregatedMachineDatasForDateTimes"
     RowsPerPage="GlobalConstants.MAX_NUMBER_OF_AGGREGATED_DATA_TO_GET_FROM_SINGLE_REQUEST"
     T="AggregatedMachineDataForDateTimeResponse"
@@ -19,19 +20,20 @@
             <MudTd>@context.AggregationDateTime</MudTd>
             <MudTd colspan="4" Style="padding: 0;">
                 <MudTable
+                    Bordered="true"
                     Items="@context.AggregatedMachineDatas"
                     T="AggregatedMachineDataResponse"
                 >
                     <RowTemplate Context="AggregatedMachineData">
-                        <MudTd>
+                        <MudTd Style="width: 25%;">
                             @((_selectedMachine.MachineValueTypesToCheck.FirstOrDefault
                                 (x => x.MachineDataValueTypeToCheckId == AggregatedMachineData
                                 .MachineValueTypeToCheckId)?.MachineDataValueTypeToCheckName) ?? 
                                 AggregatedMachineData.MachineValueTypeToCheckId.ToString())
                         </MudTd>
-                        <MudTd>@Math.Round(AggregatedMachineData.Min, 2)</MudTd>
-                        <MudTd>@Math.Round(AggregatedMachineData.Max, 2)</MudTd>
-                        <MudTd>@Math.Round(AggregatedMachineData.Avg, 2)</MudTd>
+                        <MudTd Style="width: 25%;">@Math.Round(AggregatedMachineData.Min, 2)</MudTd>
+                        <MudTd Style="width: 25%;">@Math.Round(AggregatedMachineData.Max, 2)</MudTd>
+                        <MudTd Style="width: 25%;">@Math.Round(AggregatedMachineData.Avg, 2)</MudTd>
                     </RowTemplate>
                 </MudTable>
             </MudTd>

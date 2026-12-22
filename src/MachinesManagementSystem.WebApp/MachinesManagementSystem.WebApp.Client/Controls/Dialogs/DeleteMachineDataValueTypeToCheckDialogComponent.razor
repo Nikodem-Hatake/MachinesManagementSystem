@@ -1,0 +1,14 @@
+﻿<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Delete machine data value type</MudText>
+    </TitleContent>
+
+    <DialogContent>
+        <MudText>Are you sure you want to delete @(DataValueTypeToDelete.MachineDataValueTypeToCheckName)?</MudText>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Color="MudBlazor.Color.Error" OnClick="Cancel">Cancel</MudButton>
+        <MudButton OnClick="async() => await OnDeleteButtonClicked()" Variant="Variant.Filled">Delete</MudButton>
+    </DialogActions>
+</MudDialog>

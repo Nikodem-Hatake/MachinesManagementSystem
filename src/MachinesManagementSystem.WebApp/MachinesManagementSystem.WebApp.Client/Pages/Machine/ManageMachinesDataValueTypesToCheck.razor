@@ -1,0 +1,35 @@
+﻿@page "/manageMachinesDataValueTypesToCheck"
+
+<PageTitle>Manage machine data value types to check</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <MudGrid Class="mt-5" Spacing="5">
+            <MudItem xs="12" lg="4">
+                <MudCard>
+                    <MudCardContent>
+                        <MachineSelectComponent
+                            Machines="_machines"
+                            OnMachineValueChanged="OnMachineValueChanged"
+                            @ref="_machineSelectComponent"
+                        />
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+            <MudItem xs="12" lg="8">
+                <MachineDataValueTypesToCheckManageTableComponent
+                    OnAddButtonClicked="OnAddDataValueTypeButtonClicked"
+                    OnDeleteButtonClicked="OnDeleteDataValueTypeButtonClicked"
+                    @ref="_machineDataValueTypesToCheckManageTableComponent"
+                />
+            </MudItem>
+        </MudGrid>
+    </Authorized>
+
+    <NotAuthorized>
+        @if(_isFirstRender)
+        {
+            <RedirectToComponent Page="/login"/>
+        }
+    </NotAuthorized>
+</AuthorizeView>

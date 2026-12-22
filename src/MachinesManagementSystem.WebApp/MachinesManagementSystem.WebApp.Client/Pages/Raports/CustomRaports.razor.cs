@@ -55,6 +55,7 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
 
         _isFirstRender = true;
         await _semaphore.WaitAsync();
+
         try
         {
             await webAPIService.GetNewJWTToken();
@@ -79,6 +80,7 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
             else if(e.StatusCode == HttpStatusCode.Unauthorized)
             {
                 navigationManager.NavigateTo("/login");
+                _semaphore.Release();
                 return;
             }
             else
@@ -97,6 +99,7 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
 
     private async Task OnValidFormSubmit(AggregatedMachineDatasForMachineRequest request)
     {
+        snackbar.Add("Form");
         await _semaphore.WaitAsync();
 
         try
@@ -123,6 +126,7 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
             else if(e.StatusCode == HttpStatusCode.Unauthorized)
             {
                 navigationManager.NavigateTo("/login");
+                _semaphore.Release();
                 return;
             }
             else
@@ -176,7 +180,10 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
                 machine.MachineConnectionStatus = machineConnectionUpdateRequest.ConnectionStatus;
                 snackbar.Add($"Machine {machine.MachineName} has connection status of: " +
                     $"{machineConnectionUpdateRequest.ConnectionStatus}");
-                await _machineToGetRaportForComponent.SetMachine(machine);
+                if(machine.MachineId == _selectedMachine.MachineId)
+                {
+                    await _machineToGetRaportForComponent.SetMachine(machine);
+                }
 
                 _semaphore.Release();
             });

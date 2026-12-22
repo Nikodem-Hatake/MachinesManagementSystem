@@ -1,20 +1,25 @@
-﻿@if(_machine is not null)
-{
-    <MudCard>
-        <MudCardHeader>
-            <MudText Typo="Typo.h6">@_machine.MachineName</MudText>
-        </MudCardHeader>
+﻿<MudCard>
+    <MudCardHeader>
+        <MudText Typo="Typo.h6">@_machine.MachineName</MudText>
+    </MudCardHeader>
 
-        <MudCardContent>
-            <MudText>Connection status: <MachineConnectionStatusTextComponent Machine="_machine"/></MudText>
-            <MudText>Ip address: @_machine.MachineIpAddress</MudText>
+    <MudCardContent>
+        <MudText>Connection status: @if(_machine.MachineId != Guid.Empty)
+        {
+            <MachineConnectionStatusTextComponent Machine="_machine"/>
+        }
+        </MudText>
+        <MudText>Ip address: @_machine.MachineIpAddress</MudText>
+        <MudPaper Class="mt-3">
             <MudList ReadOnly="true" T="MachineDataValueTypeToCheckResponse">
-                <MudListSubheader>Data value types to check</MudListSubheader>
-                @foreach(var machineDataValueType in _machine.MachineValueTypesToCheck)
+                <MudListSubheader>
+                    <MudText Typo="Typo.h6">Data value types to check</MudText>
+                </MudListSubheader>
+                @foreach (var machineDataValueType in _machine.MachineValueTypesToCheck)
                 {
-                    <MudListItem>@machineDataValueType.MachineDataValueTypeToCheckName</MudListItem>
+                    <MudListItem Icon="@Icons.Material.Filled.Circle" IconColor="MudBlazor.Color.Primary">@machineDataValueType.MachineDataValueTypeToCheckName</MudListItem>
                 }
             </MudList>
-        </MudCardContent>
-    </MudCard>
-}
+        </MudPaper>
+    </MudCardContent>
+</MudCard>

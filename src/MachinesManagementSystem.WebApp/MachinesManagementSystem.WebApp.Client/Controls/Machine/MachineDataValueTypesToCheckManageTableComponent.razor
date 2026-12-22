@@ -1,0 +1,49 @@
+﻿<style>
+    .selected 
+    {
+        background-color: rgb(118, 106, 231) !important;
+    }
+
+    .selected > td 
+    {
+        color: rgba(255, 255, 255, 1) !important;
+    }
+
+    .selected > td .mud-input 
+    {
+        color: rgba(255, 255, 255, 1) !important;
+    }
+</style>
+
+<MudTable
+    @bind-SelectedItem="_selectedMachineDataValueTypeToCheck"
+    Bordered="true"
+    Breakpoint="Breakpoint.None"
+    Hover="true"
+    Items="_selectedMachine.MachineValueTypesToCheck"
+    RowClassFunc="@SelectedRowClassFunc"
+    T="MachineDataValueTypeToCheckResponse"
+>
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Data value types to check</MudText>
+        <MudSpacer/>
+        <MudIconButton Color="MudBlazor.Color.Success" Icon="@Icons.Material.Filled.Add" OnClick="async () => await OnAddButtonClickedEvent()"/>
+        <MudIconButton Color="MudBlazor.Color.Error" Icon="@Icons.Material.Filled.Delete" OnClick="async () => await OnDeleteButtonClickedEvent()"/>
+    </ToolBarContent>
+
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortBy="new Func<MachineDataValueTypeToCheckResponse, object>(x => x.MachineDataValueTypeToCheckName)">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortBy="new Func<MachineDataValueTypeToCheckResponse, object>(x => x.MachineDataValueTypeToCheckMinValue)">Min value</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortBy="new Func<MachineDataValueTypeToCheckResponse, object>(x => x.MachineDataValueTypeToCheckMaxValue)">Max value</MudTableSortLabel></MudTh>
+    </HeaderContent>
+
+    <RowTemplate>
+        <MudTd>@context.MachineDataValueTypeToCheckName</MudTd>
+        <MudTd>@context.MachineDataValueTypeToCheckMinValue</MudTd>
+        <MudTd>@context.MachineDataValueTypeToCheckMaxValue</MudTd>
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager/>
+    </PagerContent>
+</MudTable>

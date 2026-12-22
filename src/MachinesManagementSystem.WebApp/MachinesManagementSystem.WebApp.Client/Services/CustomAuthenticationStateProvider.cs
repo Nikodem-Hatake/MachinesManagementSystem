@@ -1,5 +1,4 @@
 ﻿using MachinesManagementSystem.Shared.DTO.Accounts;
-using MachinesManagementSystem.WebApp.Client.ServiceContracts;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 using System.IdentityModel.Tokens.Jwt;

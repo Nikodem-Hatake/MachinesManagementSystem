@@ -60,6 +60,7 @@ public class FakeMachinesManager(IConfiguration configuration, IQueueDataReceive
         }
 
         _machines.Add(machine);
+        SendMachineConnectionUpdateToQueue(machine).Wait();
         return true;
     }
 

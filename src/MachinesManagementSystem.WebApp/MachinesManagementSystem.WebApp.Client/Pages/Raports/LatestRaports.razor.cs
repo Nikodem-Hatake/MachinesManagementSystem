@@ -23,7 +23,6 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
         AggregatedMachineDatasForDateTimes = [],
         MachineId = Guid.Empty
     };
-    private SemaphoreSlim _semaphore = new(1, 1);
     private RaportForMachineChartComponent _chartComponent;
     private ChartFilterMachineDataValueTypeSelectComponent _filterChartBySelectComponent;
     private bool _isFirstRender = false;
@@ -34,6 +33,7 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
     private MachineToGetRaportForComponent _machineToGetRaportForComponent;
     private MachineResponse _selectedMachine = new();
     private MachineDataValueTypeToCheckResponse _selectedValueType;
+    private SemaphoreSlim _semaphore = new(1, 1);
     private RaportForMachineTableComponent _tableComponent;
 
     private async Task<string?> GetJWTToken()
@@ -50,6 +50,7 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
 
         await _semaphore.WaitAsync();
         _isFirstRender = true;
+
         try
         {
             await webAPIService.GetNewJWTToken();
@@ -80,6 +81,7 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
             else if(e.StatusCode == HttpStatusCode.Unauthorized)
             {
                 navigationManager.NavigateTo("/login");
+                _semaphore.Release();
                 return;
             }
             else
@@ -165,6 +167,7 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
 
             if(_aggregatedMachineDatas.MachineId == Guid.Empty)
             {
+                _semaphore.Release();
                 return;
             }
             else if(_aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.Count 
@@ -187,14 +190,13 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
                 {
                     _aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.Add
                         (aggregatedMachineData.AggregatedMachineDatasForDateTimes.First());
+                    await _chartComponent.UpdateChartValues(_aggregatedMachineDatas, _selectedMachine.MachineName);
+                    if (_selectedValueType is not null)
+                    {
+                        await _chartComponent.FilterChartValues(_selectedValueType);
+                    }
+                    await _tableComponent.UpdateTableValues(_aggregatedMachineDatas, _selectedMachine);
                 }
-
-                await _chartComponent.UpdateChartValues(_aggregatedMachineDatas, _selectedMachine.MachineName);
-                if(_selectedValueType is not null)
-                {
-                    await _chartComponent.FilterChartValues(_selectedValueType);
-                }
-                await _tableComponent.UpdateTableValues(_aggregatedMachineDatas, _selectedMachine);
             }
             catch(HttpRequestException e)
             {
@@ -245,7 +247,10 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
                 machine.MachineConnectionStatus = machineConnectionUpdateRequest.ConnectionStatus;
                 snackbar.Add($"Machine {machine.MachineName} has connection status of: " +
                     $"{machineConnectionUpdateRequest.ConnectionStatus}");
-                await _machineToGetRaportForComponent.SetMachine(machine);
+                if(machine.MachineId == _selectedMachine.MachineId)
+                {
+                    await _machineToGetRaportForComponent.SetMachine(machine);
+                }
 
                 _semaphore.Release();
             });

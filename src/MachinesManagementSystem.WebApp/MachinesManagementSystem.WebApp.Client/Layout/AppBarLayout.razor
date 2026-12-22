@@ -1,12 +1,14 @@
 ﻿@using System.Security.Claims
 
 <MudAppBar>
-    <MudLink Color="MudBlazor.Color.Inherit" Href="/" Typo="Typo.h4">Machines Management System</MudLink>
-    <MudIcon 
-        Icon="@Icons.Material.Filled.BarChart" 
-        Size="MudBlazor.Size.Large"
-    />
+    <MudLink Color="MudBlazor.Color.Inherit" EndIcon="@Icons.Material.Filled.BarChart" Href="/" Typo="Typo.h4">Machines Management System</MudLink>
     <MudSpacer/>
+    <MudSwitch
+        Size="MudBlazor.Size.Large"
+        ValueChanged="OnThemeModeChanged"
+        ThumbIcon="@(IsDarkMode ? Icons.Material.Filled.DarkMode : Icons.Material.Filled.LightMode)" 
+        ThumbIconColor="MudBlazor.Color.Dark"
+    />
     <AuthorizeView>
         <Authorized>
             <MudIconButton 

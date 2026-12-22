@@ -66,6 +66,7 @@ public partial class ManageMachines(NavigationManager navigationManager, ISnackb
             else if(e.StatusCode == HttpStatusCode.Unauthorized)
             {
                 navigationManager.NavigateTo("/login");
+                _semaphore.Release();
                 return;
             }
             else
@@ -221,7 +222,10 @@ public partial class ManageMachines(NavigationManager navigationManager, ISnackb
                 if(machineToAddDataValueTypeTo is not null)
                 {
                     machineToAddDataValueTypeTo.MachineValueTypesToCheck.Add(machineDataValueType);
-                    await InvokeAsync(StateHasChanged);
+                    if(machineToAddDataValueTypeTo.MachineId == _selectedMachine.MachineId)
+                    {
+                        await _machineSelectComponent.SetMachine(_selectedMachine);
+                    }
                 }
 
                 _semaphore.Release();
@@ -238,7 +242,10 @@ public partial class ManageMachines(NavigationManager navigationManager, ISnackb
                 {
                     machineThatHasDataValueTypeRemoved.MachineValueTypesToCheck.RemoveAll(x =>
                         x.MachineDataValueTypeToCheckId == removeRequest.MachineDataValueTypeToCheckId);
-                    await InvokeAsync(StateHasChanged);
+                    if(machineThatHasDataValueTypeRemoved.MachineId == _selectedMachine.MachineId)
+                    {
+                        await _machineSelectComponent.SetMachine(_selectedMachine);
+                    }
                 }
 
                 _semaphore.Release();

@@ -1,0 +1,37 @@
+﻿<EditForm
+    Model="_machineDataValueTypeToCheckAddRequest"
+    OnValidSubmit="OnValidSubmit"
+>
+    <DataAnnotationsValidator/>
+    <MudDialog>
+        <TitleContent>
+            <MudText Typo="Typo.h6">Add data value type for @Machine.MachineName</MudText>
+        </TitleContent>    
+
+        <DialogContent>
+            <MudTextField
+                @bind-Value="_machineDataValueTypeToCheckAddRequest.MachineDataValueTypeToCheckName"
+                For="() => _machineDataValueTypeToCheckAddRequest.MachineDataValueTypeToCheckName"
+                Label="Name"
+                T="string"
+            />
+            <MudNumericField
+                @bind-Value="_machineDataValueTypeToCheckAddRequest.MinValue"
+                For="() => _machineDataValueTypeToCheckAddRequest.MinValue"
+                Label="Simulated min value"
+                T="double"
+            />
+            <MudNumericField
+                @bind-Value="_machineDataValueTypeToCheckAddRequest.MaxValue"
+                For="() => _machineDataValueTypeToCheckAddRequest.MaxValue"
+                Label="Simulated max value"
+                T="double"
+            />
+        </DialogContent>
+
+        <DialogActions>
+            <MudButton Color="MudBlazor.Color.Error" OnClick="Cancel">Cancel</MudButton>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled">Add</MudButton>
+        </DialogActions>
+    </MudDialog>
+</EditForm>

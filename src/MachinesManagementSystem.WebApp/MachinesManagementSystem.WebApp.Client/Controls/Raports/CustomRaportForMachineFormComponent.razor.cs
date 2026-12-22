@@ -8,32 +8,92 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
+using MachinesManagementSystem.Shared;
 using MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
 using MachinesManagementSystem.Shared.DTO.Machines;
+using MachinesManagementSystem.Shared.Enums;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using MudBlazor;
 
 namespace MachinesManagementSystem.WebApp.Client.Controls.Raports;
 
-public partial class CustomRaportForMachineFormComponent
+public partial class CustomRaportForMachineFormComponent(ISnackbar snackbar)
 {
     [Parameter]
     public List<MachineResponse> Machines { get; set; } = [];
     [Parameter]
     public EventCallback<AggregatedMachineDatasForMachineRequest> OnValidSubmitEventCallback { get; set; }
     private AggregatedMachineDatasForMachineRequest _request = new();
-    private SemaphoreSlim _semaphore = new(1, 1);
     private TimeSpan? _startTime = TimeSpan.Zero;
+
+    private void ClearDateTimeUnnecessaryValues(ref DateTime startDateTime, AggregationDuration duration)
+    {
+        startDateTime = DateTime.ParseExact(startDateTime.ToString(GlobalConstants.
+            AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT), GlobalConstants
+            .AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT, null);
+        switch (duration)
+        {
+            case AggregationDuration.twoMinutes:
+            {
+                startDateTime = startDateTime.AddMinutes(-(startDateTime.Minute % 2));
+                break;
+            }
+            case AggregationDuration.tenMinutes:
+            {
+                startDateTime = startDateTime.AddMinutes(-(startDateTime.Minute % 10));
+                break;
+            }
+            case AggregationDuration.oneHour:
+            {
+                startDateTime = startDateTime.AddMinutes(-startDateTime.Minute);
+                break;
+            }
+            case AggregationDuration.oneDay:
+            {
+                startDateTime = startDateTime = startDateTime.Date;
+                break;
+            }
+            case AggregationDuration.oneWeek:
+            {
+                startDateTime = startDateTime.Date.AddDays(-((int)startDateTime.DayOfWeek) + 1);
+                break;
+            }
+            case AggregationDuration.oneMonth:
+            {
+                startDateTime = startDateTime.Date.AddDays(-startDateTime.Day).AddDays(1);
+                break;
+            }
+        }
+    }
+
+    private bool IsAggregationDateTimeValid(ref DateTime startDateTime)
+    {
+        return _request.AggregationDuration switch
+        {
+            AggregationDuration.twoMinutes => startDateTime.AddMinutes(_request.HowMany.Value * 2) <= DateTime.UtcNow,
+            AggregationDuration.tenMinutes => startDateTime.AddMinutes(_request.HowMany.Value * 10) <= DateTime.UtcNow,
+            AggregationDuration.oneHour => startDateTime.AddHours(_request.HowMany.Value) <= DateTime.UtcNow,
+            AggregationDuration.oneDay => startDateTime.AddDays(_request.HowMany.Value) <= DateTime.UtcNow,
+            AggregationDuration.oneWeek => startDateTime.AddDays(_request.HowMany.Value * 7) <= DateTime.UtcNow,
+            AggregationDuration.oneMonth => startDateTime.AddMonths(_request.HowMany.Value) <= DateTime.UtcNow,
+            _ => false
+        };
+    }
 
     private async Task OnValidSubmit(EditContext editContext)
     {
-        await _semaphore.WaitAsync();
+        var correctAggregationDateTime = _request.AggregationDateTime.Value.Add(_startTime.Value);
+        ClearDateTimeUnnecessaryValues(ref correctAggregationDateTime, _request.AggregationDuration.Value);
+        if(!IsAggregationDateTimeValid(ref correctAggregationDateTime))
+        {
+            snackbar.Add("Aggregation date time is too far with selected number of aggregated data", Severity.Warning);
+            return;
+        }
 
-        _request.AggregationDateTime += _startTime;
+        _request.AggregationDateTime = correctAggregationDateTime;
         await OnValidSubmitEventCallback.InvokeAsync(_request);
         _request.AggregationDateTime = _request.AggregationDateTime.Value.Date;
-
-        _semaphore.Release();
     }
 
     public async Task SetMachineName(MachineResponse machine)
