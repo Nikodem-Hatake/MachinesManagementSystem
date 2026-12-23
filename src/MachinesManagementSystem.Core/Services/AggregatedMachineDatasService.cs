@@ -6,17 +6,21 @@ using MachinesManagementSystem.Shared;
 using MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
 using MachinesManagementSystem.Shared.Enums;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
 namespace MachinesManagementSystem.Core.Services;
 
 public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository aggregatedMachineDatasRepository,
     IMachineDatasRepository machineDatasRepository, IMachinesRepository machinesRepository, 
-    IDistributedCache distributedCache) : IAggregatedMachineDatasService
+    IDistributedCache distributedCache, ILogger<AggregatedMachineDatasService> logger) 
+    : IAggregatedMachineDatasService
 {
     private async Task<AggregatedMachineData?> AggregateMachineData(Guid machineId, 
         AggregationDuration aggregationDuration, Guid valueTypeId, DateTime startDateTime)
     {
+        logger.LogInformation("Aggregating machine data for machine with id {machineId}, started at {startDateTime}, with duration of {aggregationDuration} and value type with id {valueTypeId}",
+            machineId, startDateTime, aggregationDuration, valueTypeId);
         var endDateTime = aggregationDuration switch
         {
             AggregationDuration.twoMinutes => startDateTime.AddMinutes(2),
@@ -31,6 +35,8 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
             endDateTime, machineId, valueTypeId);
         if(machineDatas.Count == 0)
         {
+            logger.LogInformation("Can't aggregate machine data because of empty machine datas for machine with id {machineId}, started at {startDateTime}, with duration of {aggregationDuration} and value type with id {valueTypeId}",
+                machineId, startDateTime, aggregationDuration, valueTypeId);
             return null;
         }
 
@@ -90,8 +96,12 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
     public async Task<AggregatedMachineDatasForMachineResponse?> GetAggregatedMachineDatasForMachine
         (AggregatedMachineDatasForMachineRequest request)
     {
+        logger.LogInformation("Getting aggregated machine data for {aggregatedMachineDataRequest}",
+            JsonSerializer.Serialize(request));
         if(!ValidationHelper.IsObjectValid(request))
         {
+            logger.LogWarning("Invalid aggregated machine data request for {aggregatedMachineDataRequest}",
+                JsonSerializer.Serialize(request));
             return null;
         }
 
@@ -100,12 +110,15 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
         if(!IsDateTimeCorrectForAggregation(ref startDateTime, request.AggregationDuration.Value, 
             request.HowMany.Value))
         {
+            logger.LogInformation("Invalid date time for aggregated machine data for {aggregatedMachineDataRequest}",
+                JsonSerializer.Serialize(request));
             return null;
         }
 
         var machine = await machinesRepository.GetMachine(request.MachineId.Value);
         if(machine is null)
         {
+            logger.LogInformation("Machine not found with id {machineId}", request.MachineId.Value);
             return null;
         }
 
@@ -117,9 +130,12 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
 
         for(int i = 0; i < request.HowMany; ++i)
         {
-            response.AggregatedMachineDatasForDateTimes.Add(await 
-                GetAggregatedMachineDatasForMachineForEveryValueType
-                (request, machine, startDateTime, i));
+            var aggregatedMachineData = await GetAggregatedMachineDatasForMachineForEveryValueType
+                (request, machine, startDateTime, i);
+            if(aggregatedMachineData.AggregatedMachineDatas.Count > 0)
+            {
+                response.AggregatedMachineDatasForDateTimes.Add(aggregatedMachineData);
+            }
         }
         return response;
     }
@@ -134,8 +150,10 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
         var cacheResult = await distributedCache.GetStringAsync(cacheKey);
         if(cacheResult is not null)
         {
+            logger.LogInformation("Cache hit for {cacheKey}", cacheKey);
             return JsonSerializer.Deserialize<AggregatedMachineDataForDateTimeResponse>(cacheResult);
         }
+        logger.LogInformation("Cache miss for {cacheKey}", cacheKey);
 
         AggregatedMachineDataForDateTimeResponse response = new()
         {
@@ -158,17 +176,21 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
 
     public async Task GetLatestAggregatedMachineDatasForEveryMachine()
     {
+        var latestDateTimeForAggregation = DateTime.UtcNow.AddMinutes(-2);
+        logger.LogInformation("Getting latest aggregated machine data at {latestDateTimeForAggregation}",
+            latestDateTimeForAggregation);
         foreach(var machine in await machinesRepository.GetMachinesForUser())
         {
-            await GetLatestAggregatedMachineDatasForMachine(machine.Id);
+            await GetLatestAggregatedMachineDatasForMachine(machine.Id, latestDateTimeForAggregation);
         }
     }
 
-    public async Task GetLatestAggregatedMachineDatasForMachine(Guid machineId)
+    private async Task GetLatestAggregatedMachineDatasForMachine(Guid machineId, 
+        DateTime latestDateTimeForAggregation)
     {
         await GetAggregatedMachineDatasForMachine(new()
         {
-            AggregationDateTime = DateTime.UtcNow.AddMinutes(-2),
+            AggregationDateTime = latestDateTimeForAggregation,
             AggregationDuration = AggregationDuration.twoMinutes,
             HowMany = 1,
             MachineId = machineId
@@ -197,9 +219,13 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
             (startDateTime, aggregationDuration, machineId, valueTypeId);
         if(aggregatedMachineData is not null)
         {
+            logger.LogInformation("Aggregated machine data found in database for machine with id {machineId}, started at {startDateTime}, with duration of {aggregationDuration} and value type with id {valueTypeId}",
+                machineId, startDateTime, aggregationDuration, valueTypeId);
             var responseFromDatabase = aggregatedMachineData.ToResponse();
             return responseFromDatabase;
         }
+        logger.LogInformation("Aggregated machine data not found in database for machine with id {machineId}, started at {startDateTime}, with duration of {aggregationDuration} and value type with id {valueTypeId}",
+            machineId, startDateTime, aggregationDuration, valueTypeId);
 
         aggregatedMachineData = await AggregateMachineData(machineId, aggregationDuration, valueTypeId, 
             startDateTime);
@@ -231,6 +257,7 @@ public class AggregatedMachineDatasService(IAggregatedMachineDatasRepository agg
     private async Task SaveInCache(AggregatedMachineDataForDateTimeResponse aggregatedMachineDataResponse,
         string cacheKey)
     {
+        logger.LogInformation("Saving aggregated machine data in cache with key {cacheKey}", cacheKey);
         await distributedCache.SetStringAsync(cacheKey, JsonSerializer.Serialize(aggregatedMachineDataResponse),
             new DistributedCacheEntryOptions()
             {

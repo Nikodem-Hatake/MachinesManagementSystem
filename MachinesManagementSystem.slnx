@@ -12,6 +12,7 @@
     <Project Path="src/MachinesManagementSystem.WebApp/MachinesManagementSystem.WebApp/MachinesManagementSystem.WebApp.csproj" Id="53866553-80c8-420d-af05-b338fe39f653" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/MachinesManagementSystem.ServiceTests/MachinesManagementSystem.ServiceTests.csproj" Id="11fd0c7c-de83-4cd5-a7a7-0f3434c0c676" />
   </Folder>
   <Project Path="docker-compose.dcproj">
     <Build />

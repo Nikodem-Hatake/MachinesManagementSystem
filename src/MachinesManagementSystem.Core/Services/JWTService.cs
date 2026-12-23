@@ -7,10 +7,11 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Logging;
 
 namespace MachinesManagementSystem.Core.Services;
 
-public class JWTService(IConfiguration configuration) : IJWTService
+public class JWTService(IConfiguration configuration, ILogger<JWTService> logger) : IJWTService
 {
     public string GenerateJWTRefreshToken()
     {
@@ -22,6 +23,7 @@ public class JWTService(IConfiguration configuration) : IJWTService
 
     public AuthenticationResponse GenerateJWTToken(ApplicationUser user, IList<string> roles)
     {
+        logger.LogInformation("Generating JWTToken for user {userEmail}", user.Email);
         var expirationValue = DateTime.UtcNow.AddMinutes(Convert.ToDouble
             (configuration["JWTSettings:TokenExpirationMinutes"]));
         var claims = new List<Claim>

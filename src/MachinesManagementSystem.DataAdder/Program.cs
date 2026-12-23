@@ -2,10 +2,16 @@ using MachinesManagementSystem.DataAdder;
 using MachinesManagementSystem.DataAdder.ServiceContracts;
 using MachinesManagementSystem.DataAdder.Services;
 using MachinesManagementSystem.DataAdder.SqLite;
+using Serilog;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddLogging();
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .CreateLogger();
+builder.Logging.ClearProviders();
+builder.Services.AddSerilog();
+
 builder.Services.AddDbContextFactory<SqLiteDbContext>();
 builder.Services.AddHttpClient("WebAPI", options =>
 {

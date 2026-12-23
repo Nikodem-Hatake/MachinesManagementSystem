@@ -15,6 +15,8 @@
     <ProjectReference Include="..\MachinesManagementSystem.WebApp.Client\MachinesManagementSystem.WebApp.Client.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.1" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.24.2-preview.1" />
+    <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
+    <PackageReference Include="Serilog.Sinks.Grafana.Loki" Version="9.0.2" />
   </ItemGroup>
 
 </Project>

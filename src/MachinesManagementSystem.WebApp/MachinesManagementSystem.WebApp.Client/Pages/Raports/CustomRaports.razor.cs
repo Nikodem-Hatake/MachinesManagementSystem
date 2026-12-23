@@ -165,8 +165,8 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
                 _semaphore.Release();
             });
 
-        _machinesManagementHubConnection.On<MachineConnectionUpdateRequest>(nameof(IMachinesManagementHubClient
-            .OnMachineConnectionUpdated), async(machineConnectionUpdateRequest) =>
+        _machinesManagementHubConnection.On<MachineConnectionUpdateRequest>(nameof(
+            IMachinesManagementHubClient.OnMachineConnectionUpdated), async(machineConnectionUpdateRequest) =>
             {
                 await _semaphore.WaitAsync();
 
@@ -188,8 +188,8 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
                 _semaphore.Release();
             });
 
-        _machinesManagementHubConnection.On<MachineDataValueTypeToCheckResponse>(nameof(IMachinesManagementHubClient
-            .OnMachineDataValueTypeToCheckAdded), async (machineDataValueType) =>
+        _machinesManagementHubConnection.On<MachineDataValueTypeToCheckResponse>(nameof(
+            IMachinesManagementHubClient.OnMachineDataValueTypeToCheckAdded), async (machineDataValueType) =>
             {
                 await _semaphore.WaitAsync();
 
@@ -224,8 +224,9 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
                 }
                 else
                 {
-                    var machineThatHasDataValueTypeRemoved = _machines.FirstOrDefault(x => x.MachineValueTypesToCheck
-                        .Any(x => x.MachineDataValueTypeToCheckId == removeRequest.MachineDataValueTypeToCheckId));
+                    var machineThatHasDataValueTypeRemoved = _machines.FirstOrDefault(x => 
+                        x.MachineValueTypesToCheck.Any(x => x.MachineDataValueTypeToCheckId == 
+                        removeRequest.MachineDataValueTypeToCheckId));
                     if(machineThatHasDataValueTypeRemoved is not null)
                     {
                         machineThatHasDataValueTypeRemoved.MachineValueTypesToCheck.RemoveAll(x =>

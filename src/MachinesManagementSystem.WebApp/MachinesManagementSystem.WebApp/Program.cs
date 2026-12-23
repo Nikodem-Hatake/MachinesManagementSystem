@@ -4,8 +4,16 @@ using MachinesManagementSystem.WebApp.Client.Services;
 using MachinesManagementSystem.WebApp.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using MudBlazor.Services;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, configuration) =>
+{
+    configuration.ReadFrom.Configuration(context.Configuration);
+});
+builder.Logging.ClearProviders();
+builder.Logging.AddSerilog();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -19,6 +27,7 @@ builder.Services.AddApexCharts();
 
 var app = builder.Build();
 
+app.UseSerilogRequestLogging();
 // Configure the HTTP request pipeline.
 if(!app.Environment.IsDevelopment())
 {

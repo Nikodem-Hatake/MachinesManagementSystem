@@ -2,10 +2,16 @@ using MachinesManagementSystem.MachinesManager;
 using MachinesManagementSystem.MachinesManager.ServiceContracts;
 using MachinesManagementSystem.MachinesManager.Services;
 using MachinesManagementSystem.MachinesManager.SqLite;
+using Serilog;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddLogging();
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .CreateLogger();
+builder.Logging.ClearProviders();
+builder.Services.AddSerilog();
+
 builder.Services.AddDbContextFactory<SqLiteDbContext>();
 builder.Services.AddSingleton<ISqLiteDatabaseService, SqLiteDatabaseService>();
 builder.Services.AddSingleton<IMachinesManager, FakeMachinesManager>();

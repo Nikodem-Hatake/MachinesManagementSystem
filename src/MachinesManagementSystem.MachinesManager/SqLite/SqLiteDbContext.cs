@@ -1,7 +1,4 @@
-﻿using MachinesManagementSystem.Domain.Entities;
-using MachinesManagementSystem.Shared.DTO.MachineDatas;
-using MachinesManagementSystem.Shared.DTO.Machines;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
 namespace MachinesManagementSystem.MachinesManager.SqLite;
@@ -12,7 +9,7 @@ public class SqLiteDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite("Filename=SqLiteDb", options =>
+        optionsBuilder.UseSqlite("Data source=/var/lib/sqlite/SqLiteDb", options =>
         {
             options.MigrationsAssembly(Assembly.GetExecutingAssembly().FullName);
         });

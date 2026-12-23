@@ -114,15 +114,15 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
         _selectedMachine = machine;
         try
         {
-            var response = await webAPIService.SendAsync(HttpMethod.Get, $"/api/aggregatedMachineDatas/{_selectedMachine.MachineId}/{DateTime.UtcNow.AddMinutes(GlobalConstants
+            var response = await webAPIService.SendAsync(HttpMethod.Get, $"/api/aggregatedMachineDatas/{
+                _selectedMachine.MachineId}/{DateTime.UtcNow.AddMinutes(GlobalConstants
                 .MAX_NUMBER_OF_AGGREGATED_DATA_TO_GET_FROM_SINGLE_REQUEST
-                * -2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{AggregationDuration.twoMinutes}/{GlobalConstants
+                * -2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+                AggregationDuration.twoMinutes}/{GlobalConstants
                 .MAX_NUMBER_OF_AGGREGATED_DATA_TO_GET_FROM_SINGLE_REQUEST}");
             response.EnsureSuccessStatusCode();
             _aggregatedMachineDatas = await response.Content.ReadFromJsonAsync
                 <AggregatedMachineDatasForMachineResponse>();
-            _aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.RemoveAll
-                (x => x.AggregatedMachineDatas.Count == 0);
 
             await _machineToGetRaportForComponent.SetMachine(machine);
             await _chartComponent.UpdateChartValues(_aggregatedMachineDatas, machine.MachineName);
@@ -191,7 +191,7 @@ public partial class LatestRaports(IWebAPIService webAPIService, ISnackbar snack
                     _aggregatedMachineDatas.AggregatedMachineDatasForDateTimes.Add
                         (aggregatedMachineData.AggregatedMachineDatasForDateTimes.First());
                     await _chartComponent.UpdateChartValues(_aggregatedMachineDatas, _selectedMachine.MachineName);
-                    if (_selectedValueType is not null)
+                    if(_selectedValueType is not null)
                     {
                         await _chartComponent.FilterChartValues(_selectedValueType);
                     }

@@ -9,7 +9,7 @@ public class SqLiteDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite("Filename=SqLiteDb", options =>
+        optionsBuilder.UseSqlite("Data source=/var/lib/sqlite/SqLiteDb", options =>
         {
             options.MigrationsAssembly(Assembly.GetExecutingAssembly().FullName);
         });

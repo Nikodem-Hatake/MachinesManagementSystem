@@ -28,6 +28,8 @@ services:
         condition: service_started
       machinesmanagementsystem.database:
         condition: service_healthy
+      machinesmanagementsystem.loki:
+        condition: service_started
 
   machinesmanagementsystem.dataadder:
     container_name: DataAdder
@@ -38,8 +40,12 @@ services:
     depends_on:
       machinesmanagementsystem.broker:
         condition: service_started
+      machinesmanagementsystem.loki:
+        condition: service_started
       machinesmanagementsystem.webapi:
         condition: service_started
+    volumes:
+      - ./.containers/machinesdataanalyzingsystem.dataadder:/var/lib/sqlite
 
   machinesmanagementsystem.machinesmanager:
     container_name: MachinesManager
@@ -50,8 +56,12 @@ services:
     depends_on:
       machinesmanagementsystem.broker:
         condition: service_started
+      machinesmanagementsystem.loki:
+        condition: service_started
       machinesmanagementsystem.webapi:
         condition: service_started
+    volumes:
+      - ./.containers/machinesdataanalyzingsystem.machinesmanager:/var/lib/sqlite
 
   machinesmanagementsystem.aggregationrequestsender:
     container_name: AggregationRequestSender
@@ -60,6 +70,8 @@ services:
       context: .
       dockerfile: src/MachinesManagementSystem.AggregationRequestSender/Dockerfile
     depends_on:
+      machinesmanagementsystem.loki:
+        condition: service_started
       machinesmanagementsystem.webapi:
         condition: service_started
   
@@ -93,3 +105,41 @@ services:
     ports:
       - 5672:5672
       - 15672:15672
+
+  machinesmanagementsystem.grafana:
+    container_name: Grafana
+    depends_on:
+      machinesmanagementsystem.loki:
+        condition: service_started
+    environment:
+      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    entrypoint:
+      - sh
+      - -euc
+      - |
+        mkdir -p /etc/grafana/provisioning/datasources
+        cat <<EOF > /etc/grafana/provisioning/datasources/ds.yaml
+        apiVersion: 1
+        datasources:
+        - name: Loki
+          type: loki
+          access: proxy
+          orgId: 1
+          url: http://machinesmanagementsystem.loki:3100
+          basicAuth: false
+          isDefault: true
+          version: 1
+          editable: false
+        EOF
+        /run.sh
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+
+  machinesmanagementsystem.loki:
+    container_name: Loki
+    image: grafana/loki:latest
+    ports:
+      - "3100:3100"
