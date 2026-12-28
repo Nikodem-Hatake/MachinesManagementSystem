@@ -99,7 +99,6 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
 
     private async Task OnValidFormSubmit(AggregatedMachineDatasForMachineRequest request)
     {
-        snackbar.Add("Form");
         await _semaphore.WaitAsync();
 
         try

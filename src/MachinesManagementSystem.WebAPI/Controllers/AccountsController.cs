@@ -13,7 +13,7 @@ namespace MachinesManagementSystem.WebAPI.Controllers;
 public class AccountsController(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> 
     userManager, IJWTService JWTService) : ControllerBase
 {
-    [HttpPost("GenerateJWTToken")]
+    [HttpPost("generateJWTToken")]
     public async Task<ActionResult<AuthenticationResponse>> PostGenerateJWTToken(JWTTokenRequest JWTTokenRequest)
     {
         var principal = JWTService.GetPrincipalFromJWTToken(JWTTokenRequest.JWTToken);

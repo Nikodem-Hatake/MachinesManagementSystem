@@ -1,10 +1,8 @@
-﻿using MachinesManagementSystem.Core.Helpers;
-using MachinesManagementSystem.Core.ServiceContracts;
+﻿using MachinesManagementSystem.Core.ServiceContracts;
 using MachinesManagementSystem.Domain.Entities;
 using MachinesManagementSystem.Domain.RepositoryContracts;
 using MachinesManagementSystem.Shared.DTO.MachineDatas;
 using Microsoft.Extensions.Logging;
-using System.Text.Json;
 
 namespace MachinesManagementSystem.Core.Services;
 
@@ -23,11 +21,6 @@ public class MachineDatasService(IMachineDatasRepository machineDatasRepository,
             MachineValueTypeToCheckId = machineDataAddRequest.MachineValueTypeToCheckId,
             Value = machineDataAddRequest.Value
         };
-        if(!ValidationHelper.IsObjectValid(machineData))
-        {
-            logger.LogWarning("Invalid machine data add request for {machineDataAddRequest}",
-                JsonSerializer.Serialize(machineDataAddRequest));
-        }
 
         if(await machineDatasRepository.AddMachineData(machineData))
         {

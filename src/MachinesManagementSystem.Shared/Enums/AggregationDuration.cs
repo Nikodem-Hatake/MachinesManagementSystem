@@ -1,6 +1,6 @@
 ﻿namespace MachinesManagementSystem.Shared.Enums;
 
-public enum AggregationDuration
+public enum AggregationDuration : sbyte
 {
     twoMinutes = 0,
     tenMinutes = 1,

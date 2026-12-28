@@ -7,8 +7,8 @@ public interface IMachinesService
 {
     Task<Machine?> AddMachine(MachineAddRequest machineAddRequest);
     Task<bool> DeleteMachine(MachineDeleteRequest machineDeleteRequest);
-    Task<List<MachineResponse>> GetMachinesForUser();
     Task<List<MachineForServiceResponse>> GetMachinesForService();
+    Task<List<MachineResponse>> GetMachinesForUser();
     Task<MachineResponse?> UpdateMachine(MachineUpdateRequest machineUpdateRequest);
     Task<bool> UpdateMachineConnectionStatus(MachineConnectionUpdateRequest machineConnectionUpdateRequest);
 }

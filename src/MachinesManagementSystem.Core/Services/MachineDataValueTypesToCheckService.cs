@@ -3,9 +3,7 @@ using MachinesManagementSystem.Core.ServiceContracts;
 using MachinesManagementSystem.Domain.Entities;
 using MachinesManagementSystem.Domain.RepositoryContracts;
 using MachinesManagementSystem.Shared.DTO.MachineDataValueTypeToCheck;
-using MachinesManagementSystem.Shared.DTO.Machines;
 using Microsoft.Extensions.Logging;
-using System.Reflection.PortableExecutable;
 using System.Text.Json;
 
 namespace MachinesManagementSystem.Core.Services;
