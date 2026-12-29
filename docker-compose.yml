@@ -136,10 +136,38 @@ services:
         /run.sh
     image: grafana/grafana:latest
     ports:
-      - "3000:3000"
+      - 3000:3000
+    volumes:
+      - ./.containers/machinesdataanalyzingsystem.grafana:/var/lib/grafana
 
   machinesmanagementsystem.loki:
     container_name: Loki
     image: grafana/loki:latest
     ports:
-      - "3100:3100"
+      - 3100:3100
+
+  machinesmanagementsystem.prometheus:
+    container_name: Prometheus
+    command:
+      - "--config.file=/config/prometheus.yml"
+    image: prom/prometheus:latest
+    ports:
+      - 9090:9090
+    restart: unless-stopped
+    volumes:
+      - ./prometheusConfig:/config
+      - ./.containers/machinesdataanalyzingsystem.prometheus:/prometheus
+
+  machinesmanagementsystem.cadvisor:
+    container_name: Cadvisor
+    devices:
+      - /dev/kmsg
+    image: gcr.io/cadvisor/cadvisor:latest
+    ports:
+      - 8080:8080
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro

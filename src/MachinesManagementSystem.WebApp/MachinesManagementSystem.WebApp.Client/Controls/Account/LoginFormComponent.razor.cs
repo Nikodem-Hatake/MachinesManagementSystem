@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
+using System.Net;
 using System.Text.Json;
 
 namespace MachinesManagementSystem.WebApp.Client.Controls.Account;
@@ -31,6 +32,10 @@ public partial class LoginFormComponent(IWebAPIService webAPIService, ISnackbar 
             if(e.StatusCode is null)
             {
                 snackbar.Add("Server is unavailable. Please try later.", Severity.Error);
+            }
+            else if(e.StatusCode == HttpStatusCode.BadRequest)
+            {
+                snackbar.Add("Invalid email or password", Severity.Warning);
             }
             else
             {

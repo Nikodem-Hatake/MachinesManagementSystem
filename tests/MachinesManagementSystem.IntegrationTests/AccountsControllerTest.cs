@@ -7,6 +7,8 @@ using System.Net;
 
 namespace MachinesManagementSystem.IntegrationTests;
 
+[TestCaseOrderer(ordererTypeName: "MachinesManagementSystem.IntegrationTests.Orderers.AlphabeticalOrderer",
+    ordererAssemblyName: "MachinesManagementSystem.IntegrationTests")]
 public class AccountsControllerTest(WebAPIApplicationFactory webAPIApplicationFactory)
     : BaseIntegrationTest(webAPIApplicationFactory)
 {

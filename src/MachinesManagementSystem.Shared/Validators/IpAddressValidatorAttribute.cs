@@ -11,7 +11,11 @@ public class IpAddressValidatorAttribute : ValidationAttribute
         {
             return true;
         }
-
-        return IPAddress.IsValid(value.ToString());
+        
+        if(!IPAddress.TryParse(value.ToString(), out var iPAddress))
+        {
+            return false;
+        }
+        return iPAddress.ToString() == value.ToString();
     }
 }

@@ -18,7 +18,10 @@ public class WebAPIApplicationFactory : WebApplicationFactory<Program>, IAsyncLi
         .WithUsername("postgres")
         .WithPassword("postgres")
         .Build();
-    private readonly RabbitMqContainer _rabbitMqContainer = new RabbitMqBuilder("rabbitmq:management").Build();
+    private readonly RabbitMqContainer _rabbitMqContainer = new RabbitMqBuilder("rabbitmq:latest")
+        .WithUsername("guest")
+        .WithPassword("guest")
+        .Build();
     private readonly RedisContainer _redisContainer = new RedisBuilder("eqalpha/keydb:latest").Build();
     public string ValidAPIKey { get; } = Guid.NewGuid().ToString();
 
@@ -49,7 +52,8 @@ public class WebAPIApplicationFactory : WebApplicationFactory<Program>, IAsyncLi
             });
         });
 
-        builder.UseSetting("Broker:HostName", _rabbitMqContainer.GetConnectionString());
+        builder.UseSetting("Broker:HostName", _rabbitMqContainer.Hostname);
+        builder.UseSetting("Broker:Port", _rabbitMqContainer.GetMappedPublicPort(5672).ToString());
         builder.UseSetting("Serilog:WriteTo", "");
     }
 

@@ -29,11 +29,11 @@ public partial class AddMachineDialogComponent(IWebAPIService webAPIService,
         }
         catch(HttpRequestException e)
         {
-            if (e.StatusCode is null)
+            if(e.StatusCode is null)
             {
                 snackbar.Add("Server is unavailable, try again later.", Severity.Warning);
             }
-            else if (e.StatusCode == HttpStatusCode.Unauthorized)
+            else if(e.StatusCode == HttpStatusCode.Unauthorized)
             {
                 navigationManager.NavigateTo("/login");
                 return;

@@ -1,6 +1,5 @@
 ﻿using AutoFixture;
 using FluentAssertions;
-using MachinesManagementSystem.Domain.Entities;
 using MachinesManagementSystem.IntegrationTests.Base;
 using MachinesManagementSystem.Shared;
 using MachinesManagementSystem.Shared.DTO.AggregatedMachineDatas;
@@ -13,51 +12,6 @@ namespace MachinesManagementSystem.IntegrationTests;
 public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAPIApplicationFactory)
     : BaseIntegrationTest(webAPIApplicationFactory)
 {
-    private async Task<Guid> AddMachine()
-    {
-        var machine = _fixture.Build<Machine>()
-            .With(x => x.ConnectionStatus, ConnectionStatus.disconnected)
-            .With(x => x.IpAddress, _faker.Internet.Ip())
-            .With(x => x.MachineValueTypesToCheck, value: null)
-            .With(x => x.Name, _faker.Person.FirstName)
-            .Create();
-
-        using var dbContext = await _dbContextFactory.CreateDbContextAsync();
-        await dbContext.Machines.AddAsync(machine);
-        await dbContext.SaveChangesAsync();
-        return machine.Id;
-    }
-
-    private async Task<List<MachineData>> AddMachineDatas(Guid machineId, Guid machineValueTypeToCheckId,
-        DateTime collectedAtDate)
-    {
-        var machineDatas = _fixture.Build<MachineData>()
-            .With(x => x.CollectedAtDate, collectedAtDate)
-            .With(x => x.MachineId, machineId)
-            .With(x => x.MachineValueTypeToCheckId, machineValueTypeToCheckId)
-            .CreateMany()
-            .ToList();
-
-        using var dbContext = await _dbContextFactory.CreateDbContextAsync();
-        await dbContext.MachineDatas.AddRangeAsync(machineDatas);
-        await dbContext.SaveChangesAsync();
-        return machineDatas;
-    }
-
-    private async Task<Guid> AddMachineDataValueTypeToCheck(Guid machineId)
-    {
-        var machineDataValueTypeToCheck = _fixture.Build<MachineDataValueTypeToCheck>()
-            .With(x => x.MachineId, machineId)
-            .With(x => x.MinValue, 1)
-            .With(x => x.MaxValue, 10)
-            .Create();
-
-        using var dbContext = await _dbContextFactory.CreateDbContextAsync();
-        await dbContext.MachineDataValueTypesToCheck.AddAsync(machineDataValueTypeToCheck);
-        await dbContext.SaveChangesAsync();
-        return machineDataValueTypeToCheck.Id;
-    }
-
     #region GetAggregatedMachineDatasForMachine
 
     [InlineData(AggregationDuration.twoMinutes)]
@@ -113,12 +67,8 @@ public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAP
     [Fact]
     public async Task GetAggregatedMachineDatasForMachineShouldReturnBadRequestForTooSmallHowManyValue()
     {
-        var collectedAtDateTime = DateTime.UtcNow.AddMinutes(-2);
-        var machineId = await AddMachine();
-        var machineDataValueTypeToCheckId = await AddMachineDataValueTypeToCheck(machineId);
-        var machineDatas = await AddMachineDatas(machineId, machineDataValueTypeToCheckId, collectedAtDateTime);
-        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{machineId}/{
-            collectedAtDateTime.ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{await AddMachine()}/{
+            DateTime.UtcNow.AddMinutes(-2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
             AggregationDuration.twoMinutes}/{0}");
         request.Headers.Authorization = new("Bearer", (await GetValidTestUserAuthenticationResponse()).JWTToken);
 
@@ -130,12 +80,8 @@ public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAP
     [Fact]
     public async Task GetAggregatedMachineDatasForMachineShouldReturnBadRequestForTooBigHowManyValue()
     {
-        var collectedAtDateTime = DateTime.UtcNow.AddMinutes(-2);
-        var machineId = await AddMachine();
-        var machineDataValueTypeToCheckId = await AddMachineDataValueTypeToCheck(machineId);
-        var machineDatas = await AddMachineDatas(machineId, machineDataValueTypeToCheckId, collectedAtDateTime);
-        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{machineId}/{
-            collectedAtDateTime.ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{await AddMachine()}/{
+            DateTime.UtcNow.AddMinutes(-2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
             AggregationDuration.twoMinutes}/{101}");
         request.Headers.Authorization = new("Bearer", (await GetValidTestUserAuthenticationResponse()).JWTToken);
 
@@ -146,12 +92,8 @@ public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAP
     [Fact]
     public async Task GetAggregatedMachineDatasForMachineShouldReturnBadRequestForHowManyValueTooBigForStartDateTime()
     {
-        var collectedAtDateTime = DateTime.UtcNow.AddMinutes(-2);
-        var machineId = await AddMachine();
-        var machineDataValueTypeToCheckId = await AddMachineDataValueTypeToCheck(machineId);
-        var machineDatas = await AddMachineDatas(machineId, machineDataValueTypeToCheckId, collectedAtDateTime);
-        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{machineId}/{
-            collectedAtDateTime.ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{await AddMachine()}/{
+            DateTime.UtcNow.AddMinutes(-2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
             AggregationDuration.twoMinutes}/{3}");
         request.Headers.Authorization = new("Bearer", (await GetValidTestUserAuthenticationResponse()).JWTToken);
 
@@ -163,12 +105,8 @@ public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAP
     [Fact]
     public async Task GetAggregatedMachineDatasForMachineShouldReturnBadRequestForInvalidAggregationDurationValue()
     {
-        var collectedAtDateTime = DateTime.UtcNow.AddMinutes(-2);
-        var machineId = await AddMachine();
-        var machineDataValueTypeToCheckId = await AddMachineDataValueTypeToCheck(machineId);
-        var machineDatas = await AddMachineDatas(machineId, machineDataValueTypeToCheckId, collectedAtDateTime);
-        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{machineId}/{
-            collectedAtDateTime.ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{await AddMachine()}/{
+            DateTime.UtcNow.AddMinutes(-2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
             -1}/{1}");
         request.Headers.Authorization = new("Bearer", (await GetValidTestUserAuthenticationResponse()).JWTToken);
 
@@ -180,12 +118,8 @@ public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAP
     [Fact]
     public async Task GetAggregatedMachineDatasForMachineShouldReturnBadRequestForInvalidStartDateValue()
     {
-        var collectedAtDateTime = DateTime.UtcNow.AddMinutes(2);
-        var machineId = await AddMachine();
-        var machineDataValueTypeToCheckId = await AddMachineDataValueTypeToCheck(machineId);
-        var machineDatas = await AddMachineDatas(machineId, machineDataValueTypeToCheckId, collectedAtDateTime);
-        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{machineId}/{
-            collectedAtDateTime.ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{await AddMachine()}/{
+            DateTime.UtcNow.AddMinutes(2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
             AggregationDuration.twoMinutes}/{1}");
         request.Headers.Authorization = new("Bearer", (await GetValidTestUserAuthenticationResponse()).JWTToken);
 
@@ -197,9 +131,8 @@ public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAP
     [Fact]
     public async Task GetAggregatedMachineDatasForMachineShouldReturnBadRequestForInvalidMachineId()
     {
-        var collectedAtDateTime = DateTime.UtcNow.AddMinutes(-2);
         var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{Guid.NewGuid()}/{
-            collectedAtDateTime.ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+            DateTime.UtcNow.AddMinutes(-2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
             AggregationDuration.twoMinutes}/{1}");
         request.Headers.Authorization = new("Bearer", (await GetValidTestUserAuthenticationResponse()).JWTToken);
 
@@ -211,8 +144,8 @@ public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAP
     [Fact]
     public async Task GetAggregatedMachineDatasForMachineShouldReturnUnauthorizedStatusCodeForInvalidJWTToken()
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{Guid.NewGuid()}/{
-            DateTime.UtcNow.ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/aggregatedMachineDatas/{await AddMachine()}/{
+            DateTime.UtcNow.AddMinutes(-2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
             AggregationDuration.twoMinutes}/{1}");
         request.Headers.Authorization = new("Bearer", _fixture.Create<string>());
 
@@ -224,9 +157,62 @@ public class AggregatedMachineDatasControllerTest(WebAPIApplicationFactory webAP
     [Fact]
     public async Task GetAggregatedMachineDatasForMachineShouldReturnUnauthorizedStatusCodeForNotSendingJWTToken()
     {
-        var response = await _client.GetAsync($"/api/aggregatedMachineDatas/{Guid.NewGuid()}/{
-            DateTime.UtcNow.ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
+        var response = await _client.GetAsync($"/api/aggregatedMachineDatas/{await AddMachine()}/{
+            DateTime.UtcNow.AddMinutes(-2).ToString(GlobalConstants.DATE_TIME_FORMAT_TO_SEND_IN_HTTP_REQUEST)}/{
             AggregationDuration.twoMinutes}/{1}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    #endregion
+    #region GetLatestAggregatedMachineDatasForMachinesForService
+
+    [Fact]
+    public async Task GetLatestAggregatedMachineDatasForMachinesForServiceShouldAggregateLatestMachineDatasForValidRequest()
+    {
+        //Waiting for available date time for request
+        if(DateTime.UtcNow.Minute % 2 == 1 && (DateTime.UtcNow.Date.AddMinutes(1) - DateTime.UtcNow)
+            .TotalSeconds <= 5)
+        {
+            await Task.Delay(5000);
+        }
+        var machineId = await AddMachine();
+        var machineValueTypeToCheckId = await AddMachineDataValueTypeToCheck(machineId);
+        var machineDatas = await AddMachineDatas(machineId, machineValueTypeToCheckId, 
+            DateTime.UtcNow.AddMinutes(-2));
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/aggregatedMachineDatas/latest/forService");
+        request.Headers.Add(GlobalConstants.API_KEY_HEADER, _validAPIKey);
+
+        var response = await _client.SendAsync(request);
+
+        response.EnsureSuccessStatusCode();
+        using var dbContext = await _dbContextFactory.CreateDbContextAsync();
+        var aggregatedMachineDataFromDatabase = await dbContext.AggregatedMachineDatas.FirstOrDefaultAsync
+            (x => x.MachineId == machineId && x.MachineValueTypeToCheckId == machineValueTypeToCheckId);
+        aggregatedMachineDataFromDatabase.Should().NotBeNull();
+        aggregatedMachineDataFromDatabase.AggregationDateTime.Should().BeCloseTo(DateTime.UtcNow,
+            TimeSpan.FromMinutes(4));
+        aggregatedMachineDataFromDatabase.Min.Should().BeApproximately(machineDatas.Min(x => x.Value), 1);
+        aggregatedMachineDataFromDatabase.Max.Should().BeApproximately(machineDatas.Max(x => x.Value), 1);
+        aggregatedMachineDataFromDatabase.Avg.Should().BeApproximately(machineDatas.Average(x => x.Value), 1);
+        aggregatedMachineDataFromDatabase.AggregationDuration.Should().Be(AggregationDuration.twoMinutes);
+    }
+
+    [Fact]
+    public async Task GetLatestAggregatedMachineDatasForMachinesForServiceShouldReturnUnauthorizedStatusCodeForInvalidAPIKey()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/aggregatedMachineDatas/latest/forService");
+        request.Headers.Add(GlobalConstants.API_KEY_HEADER, _fixture.Create<string>());
+
+        var response = await _client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task GetLatestAggregatedMachineDatasForMachinesForServiceShouldReturnUnauthorizedStatusCodeForNotSendingAPIKey()
+    {
+        var response = await _client.GetAsync("/api/aggregatedMachineDatas/latest/forService");
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
