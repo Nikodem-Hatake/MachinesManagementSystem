@@ -41,11 +41,6 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
     private SemaphoreSlim _semaphore = new(1, 1);
     private RaportForMachineTableComponent _tableComponent;
 
-    private async Task<string?> GetJWTToken()
-    {
-        return await JSRuntime.InvokeAsync<string>("localStorage.getItem", "JWTToken");
-    }
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if(!firstRender)
@@ -58,11 +53,10 @@ public partial class CustomRaports(IWebAPIService webAPIService, ISnackbar snack
 
         try
         {
-            await webAPIService.GetNewJWTToken();
             _machinesManagementHubConnection = new HubConnectionBuilder()
                 .WithUrl($"{configuration.GetConnectionString("WebAPI")}/hubs/machinesManagement",
-                options => options.AccessTokenProvider = GetJWTToken)
-                .WithAutomaticReconnect()
+                options => options.AccessTokenProvider = webAPIService.GetJWTToken)
+                .WithAutomaticReconnect(new RetryLoopPolicy())
                 .Build();
             SetHubConnectionMethods();
             await _machinesManagementHubConnection.StartAsync();

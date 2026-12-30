@@ -4,6 +4,7 @@ using MachinesManagementSystem.Shared.HubClients;
 using MachinesManagementSystem.WebApp.Client.Controls.Dialogs;
 using MachinesManagementSystem.WebApp.Client.Controls.Machine;
 using MachinesManagementSystem.WebApp.Client.ServiceContracts;
+using MachinesManagementSystem.WebApp.Client.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.JSInterop;
@@ -26,11 +27,6 @@ public partial class ManageMachinesDataValueTypesToCheck(IWebAPIService webAPISe
         MachineId = Guid.Empty
     };
     private SemaphoreSlim _semaphore = new(1, 1);
-
-    private async Task<string?> GetJWTToken()
-    {
-        return await JSRuntime.InvokeAsync<string>("localStorage.getItem", "JWTToken");
-    }
 
     private async Task OnAddDataValueTypeButtonClicked()
     {
@@ -62,11 +58,10 @@ public partial class ManageMachinesDataValueTypesToCheck(IWebAPIService webAPISe
 
         try
         {
-            await webAPIService.GetNewJWTToken();
             _machinesManagementHubConnection = new HubConnectionBuilder()
                 .WithUrl($"{configuration.GetConnectionString("WebAPI")}/hubs/machinesManagement",
-                options => options.AccessTokenProvider = GetJWTToken)
-                .WithAutomaticReconnect()
+                options => options.AccessTokenProvider = webAPIService.GetJWTToken)
+                .WithAutomaticReconnect(new RetryLoopPolicy())
                 .Build();
             SetHubConnectionMethods();
             await _machinesManagementHubConnection.StartAsync();

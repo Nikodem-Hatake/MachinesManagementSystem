@@ -5,6 +5,9 @@ namespace MachinesManagementSystem.AggregationRequestSender.Services;
 
 public class RequestSender(IConfiguration configuration, ILogger<RequestSender> logger) : IRequestSender
 {
+    private const int MILLISECONDS_TO_WAIT_FOR_ANOTHER_REQUEST_ATTEMPT = 15000;
+    private const int MAX_MINUTES_TO_TRY_SENDING_REQUEST = 2;
+
     private DateTime GetNextAggregationDateTime()
     {
         var nextAggregationDateTime = DateTime.ParseExact(DateTime.UtcNow.ToString
@@ -21,7 +24,7 @@ public class RequestSender(IConfiguration configuration, ILogger<RequestSender> 
         return nextAggregationDateTime;
     }
 
-    private async Task SendRequest()
+    private async Task<bool> SendRequest()
     {
         logger.LogInformation("Sending latest aggregation request");
         using var client = new HttpClient();
@@ -34,6 +37,7 @@ public class RequestSender(IConfiguration configuration, ILogger<RequestSender> 
             var response = await client.SendAsync(request);
             response.EnsureSuccessStatusCode();
             logger.LogInformation("Latest aggregation request sended successfully");
+            return true;
         }
         catch(HttpRequestException e)
         {
@@ -45,19 +49,32 @@ public class RequestSender(IConfiguration configuration, ILogger<RequestSender> 
             logger.LogError("Exception was thrown when sending latest aggregation request: {exception}",
                 e.Message);
         }
+        return false;
     }
 
     public async Task StartSendingRequests(CancellationToken cancellationToken)
     {
+        var nextAggregationDateTime = GetNextAggregationDateTime();
         while(!cancellationToken.IsCancellationRequested)
         {
-            var nextAggregationDateTime = GetNextAggregationDateTime();
             logger.LogInformation("Waiting for aggregation request until {dateTime}", nextAggregationDateTime
                 .ToString(GlobalConstants.AGGREGATED_MACHINE_DATA_DATE_TIME_FORMAT));
 
             await Task.Delay(TimeSpan.FromTicks(Math.Max(nextAggregationDateTime.Ticks 
                 - DateTime.UtcNow.Ticks, 0)), cancellationToken);
-            await SendRequest();
+            if(await SendRequest())
+            {
+                nextAggregationDateTime = GetNextAggregationDateTime();
+            }
+            else
+            {
+                await Task.Delay(MILLISECONDS_TO_WAIT_FOR_ANOTHER_REQUEST_ATTEMPT);
+                if((DateTime.UtcNow - nextAggregationDateTime).TotalMinutes > 
+                    MAX_MINUTES_TO_TRY_SENDING_REQUEST)
+                {
+                    nextAggregationDateTime = GetNextAggregationDateTime();
+                }
+            }
         }
     }
 }

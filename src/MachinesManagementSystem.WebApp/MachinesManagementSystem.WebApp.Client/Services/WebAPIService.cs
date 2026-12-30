@@ -9,14 +9,16 @@ namespace MachinesManagementSystem.WebApp.Client.Services;
 public class WebAPIService(IJSRuntime JSRuntime, IConfiguration configuration,
     AuthenticationStateProvider authenticationStateProvider) : IWebAPIService
 {
-    public async Task GetNewJWTToken()
+    private SemaphoreSlim _semaphore = new(1, 1);
+
+    private async Task GenerateNewJWTToken()
     {
         var JWTTokenRequest = new JWTTokenRequest()
         {
             JWTRefreshToken = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "JWTRefreshToken"),
             JWTToken = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "JWTToken")
         };
-        if(string.IsNullOrWhiteSpace(JWTTokenRequest.JWTToken) 
+        if(string.IsNullOrWhiteSpace(JWTTokenRequest.JWTToken)
             || string.IsNullOrWhiteSpace(JWTTokenRequest.JWTRefreshToken))
         {
             return;
@@ -35,8 +37,47 @@ public class WebAPIService(IJSRuntime JSRuntime, IConfiguration configuration,
         await JSRuntime.InvokeVoidAsync("localStorage.setItem", "JWTToken", authenticationResponse.JWTToken);
         await JSRuntime.InvokeVoidAsync("localStorage.setItem", "JWTTokenExpirationDate",
             authenticationResponse.JWTTokenExpirationDate.ToString());
-        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "JWTRefreshToken", 
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "JWTRefreshToken",
             authenticationResponse.JWTRefreshToken);
+    }
+
+    public async Task<string> GetJWTToken()
+    {
+        await _semaphore.WaitAsync();
+
+        try
+        {
+            if(await IsJWTTokenExpired())
+            {
+                await GenerateNewJWTToken();
+            }
+
+            var JWTToken = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "JWTToken");
+            _semaphore.Release();
+            return JWTToken;
+        }
+        catch(Exception e)
+        {
+            _semaphore.Release();
+            throw e;
+        }
+    }
+
+    private async Task GetNewJWTToken()
+    {
+        await _semaphore.WaitAsync();
+
+        try
+        {
+            await GenerateNewJWTToken();
+        }
+        catch(Exception e)
+        {
+            _semaphore.Release();
+            throw e;
+        }
+
+        _semaphore.Release();
     }
 
     public async Task<bool> IsJWTTokenExpired()

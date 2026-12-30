@@ -8,6 +8,8 @@ services:
     depends_on:
       machinesmanagementsystem.webapi:
         condition: service_started
+      machinesmanagementsystem.loki:
+        condition: service_started
     ports:
       - 5012:5012
       - 7131:7131
@@ -45,7 +47,7 @@ services:
       machinesmanagementsystem.webapi:
         condition: service_started
     volumes:
-      - ./.containers/machinesdataanalyzingsystem.dataadder:/var/lib/sqlite
+      - ./.containers/machinesmanagementsystem.dataadder:/var/lib/sqlite
 
   machinesmanagementsystem.machinesmanager:
     container_name: MachinesManager
@@ -61,7 +63,7 @@ services:
       machinesmanagementsystem.webapi:
         condition: service_started
     volumes:
-      - ./.containers/machinesdataanalyzingsystem.machinesmanager:/var/lib/sqlite
+      - ./.containers/machinesmanagementsystem.machinesmanager:/var/lib/sqlite
 
   machinesmanagementsystem.aggregationrequestsender:
     container_name: AggregationRequestSender
@@ -91,7 +93,7 @@ services:
     ports:
       - 5432:5432
     volumes:
-      - ./.containers/machinesdataanalyzingsystem.database:/var/lib/postgresql
+      - ./.containers/machinesmanagementsystem.database:/var/lib/postgresql
 
   machinesmanagementsystem.cache:
     container_name: Cache
@@ -111,34 +113,18 @@ services:
     depends_on:
       machinesmanagementsystem.loki:
         condition: service_started
+      machinesmanagementsystem.prometheus:
+        condition: service_started
     environment:
       - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
-    entrypoint:
-      - sh
-      - -euc
-      - |
-        mkdir -p /etc/grafana/provisioning/datasources
-        cat <<EOF > /etc/grafana/provisioning/datasources/ds.yaml
-        apiVersion: 1
-        datasources:
-        - name: Loki
-          type: loki
-          access: proxy
-          orgId: 1
-          url: http://machinesmanagementsystem.loki:3100
-          basicAuth: false
-          isDefault: true
-          version: 1
-          editable: false
-        EOF
-        /run.sh
     image: grafana/grafana:latest
     ports:
       - 3000:3000
     volumes:
-      - ./.containers/machinesdataanalyzingsystem.grafana:/var/lib/grafana
+      - ./.containers/machinesmanagementsystem.grafana:/var/lib/grafana
+      - ./configs/grafana:/etc/grafana/provisioning/datasources:ro
 
   machinesmanagementsystem.loki:
     container_name: Loki
@@ -150,13 +136,16 @@ services:
     container_name: Prometheus
     command:
       - "--config.file=/config/prometheus.yml"
+    depends_on:
+      machinesmanagementsystem.cadvisor:
+        condition: service_started
     image: prom/prometheus:latest
     ports:
       - 9090:9090
     restart: unless-stopped
     volumes:
-      - ./prometheusConfig:/config
-      - ./.containers/machinesdataanalyzingsystem.prometheus:/prometheus
+      - ./configs/prometheus:/config
+      - ./.containers/machinesmanagementsystem.prometheus:/prometheus
 
   machinesmanagementsystem.cadvisor:
     container_name: Cadvisor
